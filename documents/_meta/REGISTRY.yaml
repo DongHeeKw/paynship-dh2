@@ -1,9 +1,27 @@
 version: 2
-updated_at: "2026-11-24"
+updated_at: "2026-12-02"
 metadata:
   description: "Current PayNShip URL service plus future cross-border compiler/Home Hub and TDD specifications"
   source_of_truth_note: "Registered current docs define scope; archives and old research are historical."
 current:
+  - id: backend_harness
+    path: documents/Reference/Testing/BACKEND_HARNESS.md
+    update_triggers: ["scripts/harness/**", "tests/harness/**", ".github/workflows/ci.yml", "package.json"]
+  - id: backend_harness_learning
+    path: documents/2027/LEARNING_STEP_06_BACKEND_HARNESS.md
+    update_triggers: ["scripts/harness/**", "tests/harness/**", ".github/workflows/ci.yml"]
+  - id: backend_specialists
+    path: documents/Reference/Testing/prompts/AGENT_PROMPTS.md
+    update_triggers: ["tests/harness/**", "scripts/harness/model.mjs"]
+  - id: order_country
+    path: documents/2027/LEARNING_STEP_05_ORDER_COUNTRY.md
+    update_triggers: ["lib/purchases/order-country.ts", "lib/purchases/__tests__/order-country.test.ts", "app/purchase/**", "components/purchases/PurchaseForm.tsx", "components/purchases/ProductRequestFields.tsx", "components/purchases/UrlIntake.tsx", "components/purchases/__tests__/order-country.test.tsx", "features/storefront/products/useProductDraft.ts", "e2e/store-discovery.spec.ts", ".env.example"]
+  - id: md_reference_research
+    path: documents/2027/MD_REFERENCE_RESEARCH_AND_ASSORTMENT.md
+    update_triggers: ["features/storefront/catalog/**", "features/storefront/products/**"]
+  - id: store_discovery
+    path: documents/2027/LEARNING_STEP_04_STORE_DISCOVERY.md
+    update_triggers: ["features/storefront/catalog/categories.ts", "features/storefront/catalog/pagination.ts", "features/storefront/products/ProductCatalog.tsx", "features/storefront/products/products.css", "e2e/store-discovery.spec.ts"]
   - id: main_commerce_home
     path: documents/2027/LEARNING_STEP_03_MAIN_COMMERCE_HOME.md
     update_triggers: ["components/home/**", "components/guides/**", "app/guides/how-it-works/**", "app/guides/shipping-and-returns/**", "components/site/SiteHeader.tsx", "components/site/SiteShell.tsx", "lib/purchases/home-*.ts", "features/storefront/**", "e2e/commerce-home.spec.ts"]

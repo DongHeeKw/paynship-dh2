@@ -21,7 +21,7 @@ test('Paste a Link keeps URL entry and the parcel world with three distinct tabs
   expect(privateRequests).toEqual([]); expect(errors).toEqual([]);
 });
 
-test('Discover Korea selects MD merchandise without URL entry and retains destination', async ({ page }, testInfo) => {
+test('Discover Korea selects merchandise and asks for destination only on the order', async ({ page }, testInfo) => {
   await page.goto('/products');
   await expect(page.locator('.product-card')).toHaveCount(4);
   await expect(page.locator('input[type="url"]')).toHaveCount(0);
@@ -29,13 +29,13 @@ test('Discover Korea selects MD merchandise without URL entry and retains destin
   await expect(page.getByRole('link', { name: /Start with a product link/ })).toHaveCount(0);
   await page.screenshot({ path: testInfo.outputPath('discover.png'), fullPage: true, scale: 'css' });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByLabel('Search Korean finds').fill('ICONIC');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page.locator('.product-card')).toHaveCount(1);
-  await page.getByLabel('Shopping destination').selectOption('JP');
-  await page.locator('.product-card .product-actions button').click();
+  await expect(page.getByLabel('Shopping destination')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Request ICONIC notebook', exact: true }).click();
   await expect(page).toHaveURL(/\/purchase$/);
   await expect(page.getByLabel('Product link', { exact: true })).toHaveValue('https://www.yes24.com/product/goods/89376511');
+  await expect(page.getByLabel('Destination country', { exact: true })).toHaveValue('');
+  await page.getByLabel('Destination country', { exact: true }).selectOption('JP');
+  await page.reload();
   await expect(page.getByLabel('Destination country', { exact: true })).toHaveValue('JP');
 });
 
@@ -48,14 +48,17 @@ test('metadata icon serves SVG for both reported query variants', async ({ reque
   }
 });
 
-test('URL intake preserves destination without calling private guest APIs', async ({ page }) => {
+test('URL intake defers destination to the order without calling private guest APIs', async ({ page }) => {
   const privateRequests: string[] = []; const errors: string[] = [];
   page.on('request', (request) => { if (/\/api\/purchases/.test(request.url())) privateRequests.push(request.url()); });
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
-  await page.getByLabel('Shopping destination').selectOption('CN');
+  await expect(page.getByLabel('Shopping destination')).toHaveCount(0);
   await page.getByLabel('Product link', { exact: true }).fill('https://www.yes24.com/product/goods/109196213');
   await page.getByRole('button', { name: 'Continue', exact: false }).click();
+  await expect(page).toHaveURL(/\/purchase$/);
+  await expect(page.getByLabel('Destination country', { exact: true })).toHaveValue('');
+  await page.getByLabel('Destination country', { exact: true }).selectOption('CN');
   await expect(page.getByLabel('Destination country', { exact: true })).toHaveValue('CN');
   expect(privateRequests).toEqual([]); expect(errors).toEqual([]);
 });
@@ -79,14 +82,12 @@ test('How It Works combines the buying journey and shipping/returns and preserve
   await expect(page).toHaveURL(/\/guides\/how-it-works#shipping-and-returns$/);
 });
 
-test('catalog search is bookmarkable and guidance does not claim verified prices', async ({ page }) => {
-  await page.goto('/products');
-  await page.getByLabel('Search Korean finds').fill('ICONIC');
-  await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page).toHaveURL(/q=ICONIC/);
-  await expect(page.locator('.product-card')).toHaveCount(1);
+test('retired search URLs show merchandise and guidance does not claim verified prices', async ({ page }) => {
+  await page.goto('/products?q=not-a-product');
+  await expect(page.locator('.product-card')).toHaveCount(4);
+  await expect(page.locator('.products-page input')).toHaveCount(0);
   await page.reload();
-  await expect(page.getByLabel('Search Korean finds')).toHaveValue('ICONIC');
+  await expect(page.locator('.product-card')).toHaveCount(4);
   await expect(page.getByText(/No duties-included offer is confirmed here/)).toBeVisible();
 });
 

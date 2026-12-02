@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
-  testDir: '../../e2e', testMatch: ['consolidation.spec.ts', 'commerce-home.spec.ts'],
+  testDir: '../../e2e', testMatch: ['consolidation.spec.ts', 'commerce-home.spec.ts', 'store-discovery.spec.ts'],
   fullyParallel: false, workers: 1, forbidOnly: Boolean(process.env.CI), retries: 0,
   reporter: [['list']], outputDir: '../../test-results/consolidation',
   use: { baseURL: 'http://127.0.0.1:3102', trace: 'retain-on-failure', screenshot: 'only-on-failure',

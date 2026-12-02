@@ -58,8 +58,10 @@ it('offers five lifestyle categories with a minority of fandom references', () =
   for (const item of references.items) expect(PRODUCT_CATEGORIES).toContain(item.category);
 });
 
-it('searches product names and brands before pagination without pretending to verify stock', () => {
-  expect(catalogPage(references.items, { q: '  ICONIC  ' }).items.map((item) => item.id)).toEqual(['iconic-notebook']);
-  expect(catalogPage(references.items, { q: 'not-a-product' }).total).toBe(0);
-  expect(catalogHref('stationery', 1, 'lined notebook')).toBe('/products?category=stationery&q=lined+notebook');
+it('ignores retired search bookmarks so invisible filters cannot hide merchandise', () => {
+  expect(catalogPage(references.items, { q: 'not-a-product' })).toMatchObject({ total: 8, page: 1 });
+  expect(catalogPage(references.items, { category: 'stationery', q: 'Olive Young', page: '2' }))
+    .toMatchObject({ total: 2, page: 1 });
+  expect(catalogPage(references.items, { category: 'fashion', q: 'SPAO' }))
+    .toMatchObject({ category: 'all', total: 8 });
 });

@@ -46,7 +46,7 @@ The [reseller API](../../../features/reseller/README.md) shares the same request
 | `/api/admin/purchases/[id]` | GET·PATCH: operator 이상 PII 상세·검토·상태 |
 | `/api/admin/support` | GET: 운영자 문의 목록 |
 | `/api/admin/support/[id]` | PATCH: 운영자 답변·완료 |
-| `/api/admin/admin-settings` | GET·PATCH: 검증된 super_admin의 점검·결제 활성 설정 |
+| `/api/admin-settings` | GET·PATCH: 검증된 super_admin의 점검·결제 활성 설정 |
 | `/api/webhooks/purchases` | POST: Shopify orders/paid·HMAC·store·주제 확인 |
 | `/api/webhooks/shipping` | POST: carrier gateway HMAC·시각·송장 확인 |
 
@@ -108,3 +108,11 @@ CS 생성·운영자 답변은 암호화하며 답변 version 경합을 확인�
 `GET /api/purchases?view=home` uses the existing `purchaseUser()` authentication and derives the owner only from that verified session. Caller-supplied owner parameters are not used. It returns activeCount, attentionCount and at most three summaries: ON_HOLD/QUOTED/PAYMENT_PENDING first, then REVIEW_REQUIRED/PAID/PURCHASING/AT_WAREHOUSE/READY_TO_SHIP/SHIPPED, newest updatedAt/id within each group. Terminal DELIVERED/REJECTED/CANCELLED do not count as active. The original paginated GET and POST remain compatible.
 
 The new database selection contains only id/category/destination/quantity/status/updatedAt/quoteExpiresAt and latest event timestamp. Home output includes status/action labels and nullable lastEventAt; it excludes options, address, quote payload, customer identity, event messages and support details. Expired quotes link to validity review rather than prompting payment. Cache-Control is private, no-store. This projection adds no writes, paid-quote changes or shipment events.
+
+## Order country — 2026-11-29
+
+Home and Discover no longer ask for destination. `/purchase` keeps its required editable selector, preferring an explicit draft choice, then the authenticated saved address, then a supported trusted-edge country suggestion. No hint leaves it empty. Automatic hints are not saved as customer decisions until continuation/selection; late profile responses cannot overwrite an edit. The selected country must still match the saved profile before submission, and the API still derives destination from that verified profile. No DB/schema, payment or address-write behavior changes. [Step 5 tests/configuration](../../2027/LEARNING_STEP_05_ORDER_COUNTRY.md).
+
+## Connected concurrency evidence — 2026-12-02
+
+The [backend harness](../../Reference/Testing/BACKEND_HARNESS.md) exposed a real Prisma/PostgreSQL conflict during concurrent request creation: raw quota SQL reports serialization/deadlock errors as `P2010` with SQLSTATE `40001`/`40P01`, rather than `P2034`. The Serializable transaction wrapper now retries only these known conflict states in addition to its existing conflict codes, still bounded to three attempts. Other raw SQL errors are not retried. Existing idempotency and transaction boundaries remain intact. The harness checks a real raw-SQL conflict and two simultaneous submissions producing one request/event, alongside exact-amount payment, replay, ownership and encrypted-support checks. Provider responses are explicitly local simulations; see the report for actual execution results.

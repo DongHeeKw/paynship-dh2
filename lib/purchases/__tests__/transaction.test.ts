@@ -12,6 +12,25 @@ describe('durable concurrency boundaries', () => {
     await expect(purchaseTransaction(async () => 'unused')).rejects.toMatchObject({ status: 409 });
     expect(transaction).toHaveBeenCalledTimes(3);
   });
+  it.each(['40001', '40P01'])('retries the whole transaction for a raw SQL conflict %s', async code => {
+    transaction.mockRejectedValueOnce(new Prisma.PrismaClientKnownRequestError('raw query conflict', {
+      code: 'P2010', clientVersion: 'unit-test', meta: { code },
+    })).mockResolvedValueOnce('same durable request');
+    expect(await purchaseTransaction(async () => 'same durable request')).toBe('same durable request');
+    expect(transaction).toHaveBeenCalledTimes(2);
+  });
+  it('bounds raw SQL serialization retries and does not retry a different SQL error', async () => {
+    transaction.mockRejectedValue(new Prisma.PrismaClientKnownRequestError('raw conflict', {
+      code: 'P2010', clientVersion: 'unit-test', meta: { code: '40001' },
+    }));
+    await expect(purchaseTransaction(async () => 'unused')).rejects.toMatchObject({ status: 409 });
+    expect(transaction).toHaveBeenCalledTimes(3);
+    transaction.mockReset().mockRejectedValue(new Prisma.PrismaClientKnownRequestError('raw check failure', {
+      code: 'P2010', clientVersion: 'unit-test', meta: { code: '23514' },
+    }));
+    await expect(purchaseTransaction(async () => 'unused')).rejects.toMatchObject({ code: 'P2010' });
+    expect(transaction).toHaveBeenCalledOnce();
+  });
   it('does not retry unknown database failures', async () => {
     transaction.mockRejectedValue(new Error('database unavailable'));
     await expect(purchaseTransaction(async () => 'unused')).rejects.toThrow('database unavailable');

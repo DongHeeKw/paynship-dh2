@@ -98,3 +98,13 @@ Naver 프로필의 이메일을 자체적으로 검증됐다고 간주하지 않
 ## Owned home orders — 2026-11-23
 
 The existing authenticated purchase endpoint now offers `view=home`, with owner-scoped predicates on both bounded row queries and both count queries. It projects no raw private profile/options/quote/event-message data. Browser state is owner-keyed, cleared on sign-out/account change, and ignores late responses after effect cleanup. Guests and developer-preview personas do not fetch real summaries. Navigation counts are only shown from a loaded owned summary; unknown counts are not presented as zero. Existing server authorization, encryption, payment/carrier signatures and paid quotes are unchanged.
+
+## Country hints at the order — 2026-11-29
+
+`/purchase` reads country-only provider metadata in request-specific server rendering. By default `x-vercel-ip-country` is accepted only on a server marked `VERCEL=1`. Explicit `PAYNSHIP_COUNTRY_PROVIDER=cloudflare` requires an origin restricted to the trusted Cloudflare proxy; the app cannot establish that topology from the header. Unconfigured/direct local servers ignore both headers, `none` disables hints, and unknown provider/country values return no hint. Only supported launch codes are suggested. No raw IP, GPS permission, third-party lookup or country cookie is introduced.
+
+A country suggestion is editable presentation data, never authentication, customs permission or verified delivery address. Explicit choices and saved addresses take priority. The purchase API still requires the authenticated profile and existing evidence/ownership checks. Country request isolation, spoofed local headers, late address responses and manual overrides have regressions. [Implementation and actual checks](../2027/LEARNING_STEP_05_ORDER_COUNTRY.md).
+
+## Backend verification isolation — 2026-12-01
+
+The [backend harness](Testing/BACKEND_HARNESS.md) creates disposable loopback PostgreSQL and official local Auth services, excludes real environment files and inherited credentials, and runs the actual API with a restricted DB role. Its local-only provider interceptor and historical clock exist solely in harness code loaded into an isolated source snapshot; the shipped app gains no bypass flag. CI uploads synthetic-only evidence with a seven-day retention. Current policy expiry/Mexico rejection remain intact; passing tests are not live provider/customs approval.

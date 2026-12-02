@@ -1,12 +1,20 @@
 import SiteShell from '@/components/site/SiteShell';
 import PurchaseForm from '@/components/purchases/PurchaseForm';
 import Link from 'next/link';
+import { headers } from 'next/headers';
+import { countryFromRequest } from '@/lib/purchases/order-country';
 import '@/components/purchases/purchase-start.css';
-export default function PurchasePage() {
+export const dynamic = 'force-dynamic';
+
+export default async function PurchasePage() {
+  const networkCountry = countryFromRequest(await headers(), {
+    vercelDeployment: process.env.VERCEL === '1',
+    provider: process.env.PAYNSHIP_COUNTRY_PROVIDER,
+  });
   return <SiteShell variant="coastal"><div className="purchase-start">
     <div className="purchase-start-heading"><p className="purchase-start-kicker">ONE GOOD FIND IS ALL IT TAKES</p><h1>Start with a link<span>.</span></h1><p>Found something in Korea? Tell us what you love. We’ll review your product and shipping options before you pay.</p></div>
     <div className="purchase-start-layout">
-      <section className="purchase-start-form" aria-labelledby="product-draft-title"><div className="purchase-start-form-heading"><h2 id="product-draft-title">Your product draft</h2><span>No account needed to explore</span></div><PurchaseForm /></section>
+      <section className="purchase-start-form" aria-labelledby="product-draft-title"><div className="purchase-start-form-heading"><h2 id="product-draft-title">Your product draft</h2><span>No account needed to explore</span></div><PurchaseForm networkCountry={networkCountry} /></section>
       <aside className="purchase-start-guide" aria-labelledby="request-guide-title">
         <p className="purchase-start-kicker">HOW IT WORKS</p><h2 id="request-guide-title">You find it.<br />We review the details.</h2><p>A request tells us what you’d like us to buy. Submitting one sends your product for review.</p>
         <ol><li><span>01</span><div><h3>Make it yours</h3><p>Add a product link, options, quantity and destination.</p></div></li><li><span>02</span><div><h3>Sign in & send</h3><p>Save your delivery details, then submit your request.</p></div></li><li><span>03</span><div><h3>Decide after review</h3><p>Review the available quote before choosing to pay.</p></div></li></ol>

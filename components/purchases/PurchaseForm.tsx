@@ -11,16 +11,21 @@ import ProductPreview from './ProductPreview';
 import CostPreview from './CostPreview';
 import { usePurchaseClient } from './PurchaseClient';
 import { countryName } from './labels';
-export default function PurchaseForm() {
+import { resolveOrderDestination } from '@/lib/purchases/order-country';
+export default function PurchaseForm({ networkCountry = '' }: { networkCountry?: IntakeDraft['destination'] } = {}) {
   const { user, loading: authLoading } = useAuth();
   const { request, navigate, href, preview, previewDraft } = usePurchaseClient();
   const signedIn = preview || Boolean(user);
   const [regularDraft, setRegularDraft] = useState<IntakeDraft>(EMPTY_INTAKE_DRAFT);
   const [regularRestored, setRegularRestored] = useState(false);
-  const draft = preview ? previewDraft?.value ?? EMPTY_INTAKE_DRAFT : regularDraft;
+  const baseDraft = preview ? previewDraft?.value ?? EMPTY_INTAKE_DRAFT : regularDraft;
   const setDraft = preview ? previewDraft?.update ?? setRegularDraft : setRegularDraft;
   const restored = preview ? Boolean(previewDraft?.ready) : regularRestored;
   const [profile, setProfile] = useState<DeliveryProfile | null>(null);
+  const [destinationEdited, setDestinationEdited] = useState(false);
+  const destination = resolveOrderDestination({ orderCountry: baseDraft.destination, edited: destinationEdited,
+    addressCountry: profile?.country, networkCountry });
+  const draft = { ...baseDraft, destination: destination.country };
   const [profileLoading, setProfileLoading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -42,8 +47,9 @@ export default function PurchaseForm() {
   }, [preview]);
 
   useEffect(() => {
-    if (restored && !preview) saveIntakeDraft(getIntakeDraftStorage(), draft);
-  }, [draft, restored, preview]);
+    // Automatic hints stay transient until the customer confirms or changes the order.
+    if (restored && !preview) saveIntakeDraft(getIntakeDraftStorage(), baseDraft);
+  }, [baseDraft, restored, preview]);
 
   useEffect(() => {
     if (!signedIn) { setProfile(null); setProfileLoading(false); return; }
@@ -53,12 +59,11 @@ export default function PurchaseForm() {
       .then(data => {
         if (controller.signal.aborted) return;
         setProfile(data.profile);
-        if (data.profile) setDraft(previous => previous.destination ? previous : { ...previous, destination: data.profile!.country });
       })
       .catch(err => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : 'Could not load delivery details.'); })
       .finally(() => { if (!controller.signal.aborted) setProfileLoading(false); });
     return () => controller.abort();
-  }, [request, user, preview, signedIn, setDraft]);
+  }, [request, user, preview, signedIn]);
 
   const product = getProductPreview(draft.sourceUrl);
   const restricted = RESTRICTED_CATEGORIES.includes(draft.category);
@@ -66,6 +71,7 @@ export default function PurchaseForm() {
   const validDraft = product.state === 'SUPPORTED' && draft.destination && !restricted && Number.isInteger(draft.quantity) && draft.quantity >= 1 && draft.quantity <= 10;
 
   function edited(patch: Partial<IntakeDraft>) {
+    if ('destination' in patch) setDestinationEdited(true);
     idempotency.current = null; setError(''); setDraft(previous => ({ ...previous, ...patch }));
   }
 
@@ -91,7 +97,8 @@ export default function PurchaseForm() {
   }
 
   return <form className="form-stack" onSubmit={submit}>
-    <fieldset className="form-stack" disabled={busy}><ProductRequestFields draft={draft} onChange={edited} /></fieldset>
+    <fieldset className="form-stack" disabled={busy || !restored}><ProductRequestFields draft={draft} onChange={edited}
+      destinationHint={destination.source === 'network' ? 'Suggested from your connection. You can change it for this order.' : destination.source === 'address' ? 'From your saved delivery address. You can change it for this order.' : undefined} /></fieldset>
     <ProductPreview draft={draft} product={product} />
     <CostPreview draft={draft} onChange={edited} disabled={busy} />
     {signedIn && (profileLoading ? <p className="muted" role="status">Loading delivery details…</p> : profile ? <p className="notice">

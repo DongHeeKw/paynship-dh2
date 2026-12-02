@@ -119,3 +119,7 @@ npm.cmd run build
 ## 실제 첫 화면 변경 — 2026-11-24
 
 `npm start app` 후 `http://127.0.0.1:3002/`에서 세 탭을 확인한다: Paste a Link는 목적국 + 고객 URL과 원래 3D welcome, Discover Korea는 URL 입력 없는 MD 검색/카테고리, How It Works는 구매 과정·배송·반품·FAQ 통합 가이드다. 기존 cream/blue/coral 화면 디자인을 유지한다. 로그인 주문 요약은 인증된 본인 데이터에만 접근한다. 실제 3D 장면의 작은 poster가 먼저 보이고 첫 WebGL frame 후 interactive scene으로 전환한다. [Step 3 변경·검증·학습 안내](documents/2027/LEARNING_STEP_03_MAIN_COMMERCE_HOME.md)에 구현과 미완료 범위를 구분했다.
+
+## One backend verification command — 2026-12-02
+
+Run `npm run verify:setup` once (Linux x64/Node 24+), then `npm run verify:backend` and `npm run verify:report`. The dashboard shows real local Auth/MFA and PostgreSQL checks, current blocked routes and an explicitly synthetic historical payment/delivery rehearsal. GitHub CI provides the job graph and evidence artifacts. No Jenkins server is required. [Harness guide](documents/Reference/Testing/BACKEND_HARNESS.md) · [Specialist prompts](documents/Reference/Testing/prompts/AGENT_PROMPTS.md). Passing sample tests do not certify real sales; the country-policy review is overdue and Mexico is outside intake.

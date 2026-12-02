@@ -1,0 +1,94 @@
+# Step 6 — backend evidence that the owner can inspect
+
+Updated 2026-12-02. [Runbook and scope](../Reference/Testing/BACKEND_HARNESS.md) · [Specialist prompts](../Reference/Testing/prompts/AGENT_PROMPTS.md).
+
+## Customer/business outcome
+
+The owner can run one command and show a co-owner which backend stages actually ran, their evidence and the remaining release blockers. A green local test must never be presented as permission to sell every Korean product internationally. The existing customer storefront is not redesigned by this work.
+
+Before: unit/fixture tests and preview browser journeys, plus one CI verification job, were difficult to connect to the business journey. After: a dedicated harness drives real HTTP routes, real local password/MFA authentication and real PostgreSQL persistence, with named Playwright steps and an HTML/JSON report. GitHub separates verification, backend rehearsal, customer/browser checks and evidence collection. Reusable prompts assign specialist responsibility.
+
+## Boundaries discovered
+
+- The current internal country-policy review deadline is November 11, 2026, already overdue. Current payable quotes must remain blocked. No rule date is extended here.
+- Mexico is outside launch intake. Beijing, Austin (Texas sample), New York, Fukuoka and Osaka may enter review; this does not prove an eligible route.
+- Actual Shopify, carrier, customs and physical HOME_HUB evidence is not available to this local test. Those boundaries remain explicit simulations or missing integration.
+- Consolidation is advisory, and refunds/booking/physical intake are not made complete by a successful status transition.
+- Local Docker was installed but its daemon was inaccessible to this account; passwordless elevated access was also unavailable. Official standalone Auth and workspace-local Ubuntu PostgreSQL binaries avoid requiring a Jenkins/Docker server.
+
+## RED → GREEN record
+
+Actual early failures were retained under `.tools/verification/backend-harness/` and dated `test-results/backend-harness/` directories:
+
+1. Readiness/environment/report/TOTP regressions failed before `model.mjs` existed. The model then passed its assertions: green sample stages cannot authorize live sales, absent evidence stays unrun, inherited credentials/loaders are dropped, labels are escaped, and TOTP matches the independent RFC vector.
+2. The provider contract test failed before its simulator existed. The implemented simulator binds one exact draft/amount and marks its transactions as test data. It is not an actual Shopify integration.
+3. The first real DB run passed the migration and RLS smoke; local Auth initially lacked its explicit migration/search-path setup. The operator seed also exposed an incorrect column assumption. These were harness setup bugs, fixed against the actual schemas.
+4. Real password/MFA checks passed, but the browser-login test matched the redirect query `?next=/purchase` too early. The assertion now waits for the actual URL pathname and visible purchase form; it was strengthened, not bypassed.
+5. Today’s policy and Mexico refusal checks passed. The first historical process failed because a Date replacement did not expose own static APIs expected by Next. A failing clock regression was added, then the historical fixture clock was fixed while retaining native Date APIs. Production source dates and the host clock remain unchanged.
+6. A retry on November 30 was not executed because the automatic approval review service hit a usage limit. Work resumed on December 1; this was not a safety rejection or a test result.
+
+7. Concurrent submissions exposed a real backend error: raw quota SQL conflicts surface as Prisma `P2010` with PostgreSQL `40001`, while the old transaction wrapper only retried `P2034`/`P2002`. Three added regression cases failed (3 failed, 4 passed); the narrow conflict retry fix then passed all 7 cases. Retries remain bounded to three attempts; unrelated raw errors propagate. A real PostgreSQL probe independently checks the error shape, and connected duplicate submissions assert one request and one creation event.
+8. Historical carrier checks exposed a fixture timezone problem: assigning a `timestamptz` to the existing `timestamp` column shifted it using the host timezone. The disposable DB now explicitly uses UTC and a fixture-only insert trigger; every journey checks its stored creation timestamp. The quota probe also now respects the actual positive-count constraint. Production date validation was not weakened.
+9. A new provider failure regression failed before the simulator's failure control existed, then passed. The connected scenario creates one draft before a synthetic HTTP 503, expects ON_HOLD and no blind retry, then reconciles the same unpaid draft through the MFA operator API. It does not simulate a real card charge or claim a tested network timeout.
+10. Report integrity checks reject missing, skipped, flaky and failed Playwright evidence. The CI summary is tested against missing/duplicate reports and failed, skipped or cancelled jobs. Focused Playwright tests are forbidden even outside CI.
+
+Final execution results are recorded below. Earlier failed reports remain available; setup fixes are not relabelled as successful runs.
+
+Final connected run: `20261201205752989-c0966a`, started **2026-12-02 05:57:52 KST** (`2026-12-01T20:57:52.989Z`). All five stages passed, with **12 connected scenarios, zero skipped/flaky tests and zero retries**. Snapshot SHA-256: `9ceac9ec997ff270f56cb4166d83a56f05b8a9e960b3ec0b4d4fa258982e1854`; base commit `4457b8df21c6a5d07a0621d3a515669b90dba1f7`, working tree dirty. The captured source and tests were identical for that run; later documentation result updates and a report-only mobile line-wrap fix are not included in its fingerprint. The same recorded results were re-rendered after that layout fix; backend/app/test source was unchanged.
+
+Evidence lives in ignored `test-results/backend-harness/20261201205752989-c0966a/` (`index.html`, `readiness.json`, phase HTML reports, logs and `evidence-desktop.png` / `evidence-mobile.png`). `npm run verify:report` serves the latest attempt, including failures. Run 8 passed all five city journeys but failed a new test's incorrect expected status: a nonexistent provider draft returns 503 unavailable evidence, whereas a valid mismatched draft returns 409. The corrected test also asserts the order remains ON_HOLD. Client teardown now drains its list once so failure traces are not disrupted by double disposal. Final run 9 passed recovery without a new draft or a PAID event.
+
+## Small module responsibilities
+
+| Module | Responsibility |
+|---|---|
+| `scripts/harness/run.mjs` | Fresh source snapshot, disposable services, isolated env, staged execution and cleanup |
+| `scripts/harness/model.mjs` / `report.mjs` | Evidence classification, destination blockers and readable HTML/JSON |
+| `scripts/harness/network.mjs` / `provider.mjs` / `gateway.mjs` | Explicit local protocol simulation and external-fetch guard |
+| `tests/harness/` | Real HTTP login, current gates and historical connected journeys |
+| `.github/workflows/ci.yml` | Job graph, failure-aware summary and evidence artifacts |
+
+The local Auth release archive is pinned by SHA-256. PostgreSQL is initialized from scratch for each run; the application uses a restricted runtime role. No remote DB URL is accepted from the owner's environment. Tests and application code execute from the same captured snapshot.
+
+## Actual checks
+
+| Check | Result |
+|---|---|
+| Harness isolation/clock/provider/report/CI-summary assertions | PASS — 10 assertions, no skips or retries |
+| Disposable PostgreSQL migration + RLS smoke | PASS in actual local runs |
+| Real local browser login/password/operator MFA | PASS — 3 connected scenarios in final run |
+| Current policy and Mexico gates | PASS — 2 connected scenarios; five supported-place quote refusals plus unsupported MX |
+| Historical connected journey | PASS — 7 scenarios: raw-SQL conflict, five city journeys, and failed-response payment recovery |
+| Cleanup | PASS — private runtime directories removed and local DB/Auth/app services stopped |
+| Existing customer/compiler browser CI suite | PASS — 26 desktop/mobile checks in 3.9 minutes, no retries; includes both reported icon URL variants, tab roles, order-only country selection and advisory consolidation |
+| Report visual review | PASS — 1440px/390px, five stage cards, six destinations, every evidence link HTTP 200, detailed Playwright report rendered; no page overflow or JS errors. A long footer path initially overflowed mobile, then passed after wrapping. |
+| Type-check / full unit suite / build / docs | PASS — 738 unit assertions across 81 files; type-check, production build and docs check passed. Build reports an existing unused ESLint-disable warning in `lib/admin/cache.ts`. |
+| Offline product evidence | PASS — both existing test files; no live seller collection |
+| Production environment (`npm run ops:check`) | FAIL / not configured — required app URL, encryption/Redis/payment/carrier settings and operator mapping missing; DB URL invalid. Real environment values were not changed or copied into the harness. |
+| Dependency setup | PASS — pinned official Auth archive verified/extracted and PostgreSQL 16 available; local sandbox initially denied `tar`, scoped execution succeeded |
+| New remote GitHub workflow | Separate evidence — check the exact pushed commit in GitHub Actions; this table records local execution only |
+| Hosted OAuth/email, Shopify sandbox/live payment, carrier, real customs, physical dispatch/refund | NOT RUN / not implemented; no live-sale certification |
+
+## Learning exercise
+
+Three terms: **fixture** is controlled sample data; **contract simulation** tests a protocol without the external provider; **release evidence** establishes a specific real-world capability under current conditions.
+
+Run `npm run verify:backend`, then `npm run verify:report`. Open one payment step and identify the signature rejection, exact-amount assertion and local simulator label. Then open the current-country step and explain why a correctly rejected quote is a passing safety test while the business route remains blocked.
+
+The next useful business step is a narrow authorized pilot with an exact SKU and destination, current route evidence, actual provider sandbox verification and physical handling proof. A broad “all products/all cities” claim remains unsupported.
+
+## Follow-up — identity, operations and evidence navigation (2026-12-02)
+
+Expected result: a signed-out customer loses browser/API access; rejected expiry/CSRF/oversized requests cannot write data; only an MFA-verified super-admin can pause orders/payments, with an audit trail. The report landing page must show the newest attempt, even when it fails, and old links must retain their original evidence.
+
+The new navigation regression failed before `report-location.mjs` existed, then passed. It covers switching latest, stable older runs, invalid pointers, traversal and symlinks escaping the report directory. The existing server previously resolved latest only once at startup. Its landing URL now redirects to a run-specific URL on every visit. No production API changed for this fix.
+
+New connected scenarios cover browser logout, actual session refresh and refresh-token revocation, a clearly labelled expired-token fixture, forged/missing origins, oversized request bodies, no-store private data, retired chat rejection, and the actual `/api/admin-settings` endpoint. Synthetic customer/operator/password-only super-admin sessions must be denied settings mutations; only server-mapped MFA super-admin settings changes may succeed and create audit records. Paused or disabled payment attempts must leave quotes and provider drafts unchanged. All fixture operational settings are restored through the authenticated API.
+
+Run 10 passed database setup, browser login/logout and MFA but found a test-contract mismatch: pinned Auth returns **403 / bad_jwt** for an expired token, rather than the test's expected 401. The test now checks that exact status, error code and expiry message. This is a harness expectation correction, not a weakened application check. Run 10 remains a failed artifact; later stages were not run.
+
+Follow-up run **11** passed all five stages and **15 connected scenarios** (identity 4, current gates 3, historical journey 8), with zero skips, flaky tests or retries. Run ID: `20261202110130666-28ba39`; started **2026-12-02 20:01:30 KST**. Snapshot SHA-256: `1a5775455844ee84c2cef7fbc53f2dce7cbebcffe60f172e88ec243970e5695c`. These totals supersede the earlier 12-scenario run; earlier evidence is retained.
+
+Harness integrity: **11 assertions passed**. Types, production build and docs check passed; the existing build warning in `lib/admin/cache.ts` remains. Desktop/mobile report inspection passed with all stage links HTTP 200 and no page overflow/JS errors. The actual viewer returned 307 to the newest run, 200 for the previous dated report, 404 for its private index/invalid paths, and 405 for mutations. Services and private runtime directories were cleaned up. Report screenshots and phase logs are under this run's ignored evidence directory.
+
+The prior 738 unit assertions and 26 storefront/compiler browser checks remain the application baseline from the earlier December 2 run; this follow-up changed harness/tests/report navigation and corrected a documentation API path, without changing application behavior. Remote CI results must be checked against the exact branch commit in GitHub Actions; these local records do not stand in for that execution.

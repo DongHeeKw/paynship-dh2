@@ -181,24 +181,24 @@ test('the light stick reference and informational links lead to useful next step
 
 test('eight products have bookmarkable pages, working photos and filter reset', async ({ page }) => {
   await page.goto('/products');
-  await expect(page.getByRole('status')).toHaveText('Showing 1–4 of 8');
+  await expect(page.locator('.products-toolbar').getByRole('status')).toHaveText('Showing 1–4 of 8');
   const first = await page.locator('.product-card h2').allTextContents();
   await page.getByRole('link', { name: 'Page 2', exact: true }).click();
   await expect(page).toHaveURL(/\/products\?page=2$/);
-  await expect(page.getByRole('status')).toHaveText('Showing 5–8 of 8');
+  await expect(page.locator('.products-toolbar').getByRole('status')).toHaveText('Showing 5–8 of 8');
   await expect(page.getByRole('link', { name: 'Page 2', exact: true })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.product-card')).toHaveCount(4);
   const second = await page.locator('.product-card h2').allTextContents();
   expect(new Set([...first, ...second]).size).toBe(8);
   await expect.poll(() => page.locator('.product-photo img').evaluateAll(images => images.every(image => (image as HTMLImageElement).complete && (image as HTMLImageElement).naturalWidth > 100))).toBe(true);
   await page.reload();
-  await expect(page.getByRole('status')).toHaveText('Showing 5–8 of 8');
+  await expect(page.locator('.products-toolbar').getByRole('status')).toHaveText('Showing 5–8 of 8');
   await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('stationery');
   await expect(page).toHaveURL(/\/products\?category=stationery$/);
-  await expect(page.getByRole('status')).toHaveText('Showing 1–2 of 2');
+  await expect(page.locator('.products-toolbar').getByRole('status')).toHaveText('Showing 1–2 of 2');
   await expect(page.getByRole('link', { name: 'Page 2', exact: true })).toHaveCount(0);
   await page.goBack();
-  await expect(page.getByRole('status')).toHaveText('Showing 5–8 of 8');
+  await expect(page.locator('.products-toolbar').getByRole('status')).toHaveText('Showing 5–8 of 8');
 });
 
 test('category dropdown browses lifestyle finds by keyboard and prepares the correct draft', async ({ page }) => {
@@ -212,7 +212,7 @@ test('category dropdown browses lifestyle finds by keyboard and prepares the cor
   await page.keyboard.press('Enter');
   await expect(category).toHaveValue('beauty');
   await expect(page).toHaveURL(/\/products\?category=beauty$/);
-  await expect(page.getByRole('status')).toHaveText('Showing 1–2 of 2');
+  await expect(page.locator('.products-toolbar').getByRole('status')).toHaveText('Showing 1–2 of 2');
   await page.reload();
   await expect(category).toHaveValue('beauty');
   await page.getByRole('button', { name: 'Request rom&nd tint', exact: true }).click();
