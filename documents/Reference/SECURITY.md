@@ -108,3 +108,5 @@ A country suggestion is editable presentation data, never authentication, custom
 ## Backend verification isolation — 2026-12-01
 
 The [backend harness](Testing/BACKEND_HARNESS.md) creates disposable loopback PostgreSQL and official local Auth services, excludes real environment files and inherited credentials, and runs the actual API with a restricted DB role. Its local-only provider interceptor and historical clock exist solely in harness code loaded into an isolated source snapshot; the shipped app gains no bypass flag. CI uploads synthetic-only evidence with a seven-day retention. Current policy expiry/Mexico rejection remain intact; passing tests are not live provider/customs approval.
+
+Payment overlap is now exercised with a private fixture control that holds one synthetic provider response after draft creation, bounded to ten seconds. It cannot control the production app or a real provider. A separate expiry stage advances only the isolated app clock, preserving the original DB quote, expiry and provider draft; it verifies late-payment holds, callback idempotency and immutable paid amounts through authenticated routes.

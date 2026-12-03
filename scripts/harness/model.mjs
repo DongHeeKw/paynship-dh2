@@ -6,6 +6,7 @@ export const STAGES = [
   { id: 'authentication', title: 'Login & operator MFA', level: 'Local Supabase Auth', owner: 'Identity specialist', description: 'Password authentication, verified accounts, TOTP and ownership through real HTTP routes.' },
   { id: 'current-gates', title: 'Today’s release gates', level: 'Current application rules', owner: 'Trade & release', description: 'Expired rules and unsupported destinations must block payment.' },
   { id: 'journey', title: 'Purchase → payment → delivery', level: 'Historical synthetic rehearsal', owner: 'Payments & fulfillment', description: 'Real app and database; synthetic Shopify/carrier contracts, fictional customs evidence and October 18 test clock.' },
+  { id: 'payment-expiry', title: 'Late payment & recovery', level: 'Historical expiry rehearsal', owner: 'Payments & trade', description: 'Advance the isolated app clock beyond the sample quote deadline. Late payment stays held until evidence is reviewed; paid amounts remain unchanged.' },
   { id: 'cleanup', title: 'Cleanup & isolation', level: 'Local process and data cleanup', owner: 'Verification lead', description: 'Stop this run’s services and remove its disposable database and private runtime config.' },
 ];
 export const DESTINATIONS = [

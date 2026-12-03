@@ -1,6 +1,6 @@
 # Backend verification specialist prompts
 
-Updated 2026-12-02. These are reusable engineering task prompts, not runtime AI features. Run them serially unless parallel agents are explicitly authorized. The app must not call a conversational model in the purchase flow.
+Updated 2026-12-04. These are reusable engineering task prompts, not runtime AI features. Run them serially unless parallel agents are explicitly authorized. The app must not call a conversational model in the purchase flow.
 
 Start with [the harness guide](../BACKEND_HARNESS.md), [AGENTS.md](../../../../AGENTS.md), the current report and its source fingerprint. Each specialist must inspect the real source and test evidence; a prompt itself is not verification.
 
@@ -88,7 +88,7 @@ charge. Preserve historical paid amounts, payment identifiers and financial hold
 Local Shopify responses are a protocol simulator. Separately list the provider sandbox
 setup and records required to verify the actual GraphQL contract, checkout and settlement.
 Refund automation is not implemented: test the current support boundary and do not invent
-a refund success. Never use a live token or charge a card as a test without authorization.
+a refund success. Use the bounded harness response gate to overlap checkout/cancellation, and inspect the separate historical payment-expiry stage for late payment and immutable amounts. Never use a live token or charge a card as a test without authorization.
 ```
 
 ## 4. Data/security specialist — persistence and ownership

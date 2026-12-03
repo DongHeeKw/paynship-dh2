@@ -1,6 +1,6 @@
 # Backend harness and visible readiness
 
-Updated 2026-12-02. Owner: `scripts/harness/` and `tests/harness/`. [Specialist prompts](prompts/AGENT_PROMPTS.md) · [Security checks](SECURITY_CHECKS.md) · [Product status](../../Features/STATUS.md).
+Updated 2026-12-04. Owner: `scripts/harness/` and `tests/harness/`. [Specialist prompts](prompts/AGENT_PROMPTS.md) · [Security checks](SECURITY_CHECKS.md) · [Product status](../../Features/STATUS.md).
 
 ## Decision: GitHub Actions + Playwright + real local PostgreSQL/Auth
 
@@ -37,6 +37,7 @@ flowchart LR
     B --> E[Real local login and MFA]
     E --> F[Today: reject expired rules and unsupported Mexico]
     F --> G[Historical sample: request to signed delivery]
+    G --> H[After sample expiry: late payment and review]
 ```
 
 The GitHub workflow exposes these jobs and provides manual `workflow_dispatch`. The evidence job runs even when prerequisites fail; failed, cancelled, skipped and missing evidence do not become PASS. Download `backend-readiness` and open the dated folder's `index.html`; each stage links to logs and Playwright's detailed report. `ci-readiness-summary` and the GitHub job summary describe the combined result. `consolidation-browser-evidence` retains the separate storefront/compiler screen checks.
@@ -62,9 +63,9 @@ A green engineering workflow does not authorize live sales. The report always st
 
 The source's **internal** policy-review deadline is `2026-11-11T00:00:00.000Z`. This is not a claim that a law expires on that date. Under today's clock, the app correctly blocks issuing payable quotes until the required policy review is completed. The harness asserts that rejection; it does not update the deadline.
 
-The successful downstream exercise uses an explicitly labelled **October 18, 2026 test clock**, fictional evidence URLs under `.invalid`, synthetic money/HS/origin values and a fixture creation timestamp in the disposable database. Only the snapshot process clock and a fixture-only insert trigger in that disposable database change. PostgreSQL uses UTC; the production timestamp schema and checks remain intact. Production source policy dates and historical paid records are untouched. Local Auth continues using its real wall clock. The expiry assertion locally signs a clearly labelled expired-token fixture and verifies real Auth rejects it; it is not evidence of natural session aging. Browser sign-out and refresh-token revocation are exercised against real Auth. Already-issued access tokens are not claimed to be immediately revoked. The historical journey proves mechanics under those inputs; it is not a current eligible route.
+The successful downstream exercise uses an explicitly labelled **October 18, 2026 test clock**, fictional evidence URLs under `.invalid`, synthetic money/HS/origin values and a fixture creation timestamp in the disposable database. Only the snapshot process clock and a fixture-only insert trigger in that disposable database change. PostgreSQL uses UTC; the production timestamp schema and checks remain intact. Production source policy dates and historical paid records are untouched. A final stage restarts only the isolated app at **October 20, 2026**, retaining the original database quote, expiry and synthetic provider draft. It verifies rejection of expired checkout, a late paid event staying ON_HOLD, refusal of changed paid amounts and recovery after fresh same-amount review. Host and production policy dates are unchanged. Local Auth continues using its real wall clock. The expiry assertion locally signs a clearly labelled expired-token fixture and verifies real Auth rejects it; it is not evidence of natural session aging. Browser sign-out and refresh-token revocation are exercised against real Auth. Already-issued access tokens are not claimed to be immediately revoked. The historical journey proves mechanics under those inputs; it is not a current eligible route.
 
-Texas is represented by an Austin address. Beijing, Austin, New York, Fukuoka and Osaka use one fictional notebook each. Mexico City is a negative intake case because MX is outside `LAUNCH_DESTINATIONS`. These samples do not cover every city, state tax treatment, category, importer or parcel. All Korean products cannot be certified by this small test set; the service also deliberately excludes several product categories.
+Texas is represented by an Austin address. Beijing, Austin, New York, Fukuoka and Osaka use one fictional notebook each. Additional US fixtures cover checkout/cancellation races and late payment. Mexico City is a negative intake case because MX is outside `LAUNCH_DESTINATIONS`. These samples do not cover every city, state tax treatment, category, importer or parcel. All Korean products cannot be certified by this small test set; the service also deliberately excludes several product categories.
 
 ## Coverage inventory and evidence owners
 
@@ -75,7 +76,7 @@ Texas is represented by an Austin address. Beijing, Austin, New York, Fukuoka an
 | Delivery and privacy | Real profile API and ciphertext in PostgreSQL | Retention/deletion operations and key recovery | Data |
 | Intake | Exact URL, invalid URL rejection, concurrent idempotent submit, conflicting retry, owned request | Full live seller extraction/stock and all quotas under load | Product / data |
 | Quote/customs | Exact synthetic totals, stale evidence/version rejection, today's policy block, MX refusal | Current per-SKU importer/DDP/carrier evidence and Golden Tests | Trade |
-| Payments | Stored draft, provider lookup contract, signed event, wrong amount/signature, duplicate event, immutable paid quote, failed-response hold and exact-draft reconciliation | Actual provider schema/configuration, sandbox payment/refund/settlement | Payments |
+| Payments | Stored draft, provider lookup contract, signed event, wrong amount/signature, duplicate event, immutable paid quote, failed-response hold and exact-draft reconciliation, overlapping checkout/cancellation, concurrent signed callbacks, late-payment holds and same-amount review | Actual provider schema/configuration, sandbox payment/refund/settlement | Payments |
 | Fulfillment | Payment precedes transitions, CN tracking authorization, signed matching events, timestamp/replay/order handling | Physical trial, carrier contract, rate evidence, booking | Fulfillment |
 | Consolidation | Existing CI compiler tests / browser fixture | Joined intake → consent → booking chain | Fulfillment |
 | Cancellation/support | Pre-payment cancellation; paid cancellation rejected; owned encrypted support | Executed refund/dispute and customer service operations | Reliability |
@@ -109,3 +110,5 @@ npm run docs:check
 The report stores a source fingerprint, commit, dirty state, stage outcomes, duration and links. Public artifacts contain only disposable sample data, but failure traces may contain local test session tokens; artifacts expire after seven days in CI. The private generated config and database are not uploaded. No real credentials or customer data should ever be placed in harness fixtures.
 
 Actual RED/GREEN runs, fixes and remaining verification are recorded in [Step 6](../../2027/LEARNING_STEP_06_BACKEND_HARNESS.md).
+
+The local response gate holds exactly one synthetic checkout response after draft creation, releases it explicitly, and fails after ten seconds if unreleased. This establishes the race ordering without arbitrary sleeps. It is controlled only through the private harness gateway; no production API gains a delay/clock bypass. The expiry stage is required for a passing report, and cleanup still runs after failures.

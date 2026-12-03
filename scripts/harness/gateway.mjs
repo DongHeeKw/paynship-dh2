@@ -1,9 +1,11 @@
 import http from 'node:http';
 import net from 'node:net';
 import { simulatedShopify } from './provider.mjs';
+import { createResponseGate } from './response-gate.mjs';
 
 export async function startGateway(config) {
   const provider = simulatedShopify();
+  const responseGate = createResponseGate();
   const server = http.createServer(async (request, response) => {
     const path = new URL(request.url, config.gateway).pathname;
     if (path.startsWith('/__provider/')) {
@@ -16,7 +18,13 @@ export async function startGateway(config) {
         if (path === '/__provider/pay') data = provider.pay(payload.id, payload.paidAt);
         else if (path === '/__provider/fail-next') { provider.failNextCreationResponse(); data = { armed: true }; }
         else if (path === '/__provider/inspect') data = provider.inspect();
-        else if (path === '/__provider/graphql') data = provider(payload);
+        else if (path === '/__provider/hold-next') { responseGate.arm(); data = { armed: true }; }
+        else if (path === '/__provider/release') { responseGate.release(); data = { released: true }; }
+        else if (path === '/__provider/gate') data = { status: responseGate.status() };
+        else if (path === '/__provider/graphql') {
+          data = provider(payload);
+          if (payload.query?.includes('mutation PurchasePayment')) await responseGate.wait();
+        }
         else throw new Error('Unknown fixture control');
         response.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(data));
       } catch (error) { response.writeHead(error.status === 503 ? 503 : 400).end(JSON.stringify({ error: 'Synthetic provider failure' })); }
@@ -39,5 +47,5 @@ export async function startGateway(config) {
     socket.on('close', () => upstream.destroy());
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(config.gatewayPort, '127.0.0.1', resolve); });
-  return () => { server.closeAllConnections(); server.close(); };
+  return () => { responseGate.release(); server.closeAllConnections(); server.close(); };
 }

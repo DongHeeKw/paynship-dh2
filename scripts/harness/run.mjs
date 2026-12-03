@@ -99,14 +99,14 @@ async function authAdmin(path, payload) {
   return response.json();
 }
 async function launchApp(historical) {
-  if (historical) { config.historicalWallStart = Date.now(); writeFileSync(configPath, JSON.stringify({ ...JSON.parse(readFileSync(configPath, 'utf8')), historicalWallStart: config.historicalWallStart }), { mode: 0o600 }); }
+  if (historical) { config.historicalWallStart = Date.now(); writeFileSync(configPath, JSON.stringify({ ...JSON.parse(readFileSync(configPath, 'utf8')), historicalAt: config.historicalAt, historicalWallStart: config.historicalWallStart }), { mode: 0o600 }); }
   const env = { ...baseEnv, NODE_ENV: 'development', NEXT_PUBLIC_APP_URL: config.gateway, NEXT_PUBLIC_SUPABASE_URL: config.gateway,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: config.anonKey, DATABASE_URL: `postgresql://paynship_app:${config.appPassword}@127.0.0.1:${pgPort}/paynship_ci`,
     DIRECT_URL: '', PII_ENCRYPTION_KEY: config.piiKey, ADMIN_OPERATORS: config.actors.operator.email, ADMIN_SUPER_ADMINS: config.actors.superadmin.email,
     SHOPIFY_STORE_DOMAIN: 'paynship-harness.myshopify.com', SHOPIFY_ADMIN_ACCESS_TOKEN: 'synthetic-never-real', SHOPIFY_WEBHOOK_SECRET: config.paymentSecret,
     SHIPPING_WEBHOOK_SECRET: config.shippingSecret, PAYNSHIP_HARNESS_CONFIG: configPath, PAYNSHIP_HARNESS_CLOCK: historical ? 'historical' : 'current',
     NODE_OPTIONS: `--import=${join(snapshot, 'scripts/harness/network.mjs')}` };
-  app = daemon(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'dev', '--hostname', '127.0.0.1', '--port', String(appPort)], env, snapshot, historical ? 'app-historical.log' : 'app-current.log');
+  app = daemon(process.execPath, [join(root, 'node_modules/next/dist/bin/next'), 'dev', '--hostname', '127.0.0.1', '--port', String(appPort)], env, snapshot, historical ? `app-${config.historicalAt.slice(0, 10)}.log` : 'app-current.log');
   await ready(`${config.gateway}/api/health`);
   for (const path of ['/login', '/purchase']) await ready(config.gateway + path);
 }
@@ -160,7 +160,7 @@ try {
     await command(authBin, ['migrate'], { env: authEnv, cwd: join(binRoot, 'auth') });
     daemon(authBin, ['serve'], authEnv, join(binRoot, 'auth'), 'auth.log');
     await ready(`${config.gateway}/auth/v1/health`);
-    for (const name of ['operator', 'superadmin', 'outsider', 'unconfirmed', 'browser', 'session', 'boundary', 'operations', 'current', 'payment-failure', ...DESTINATIONS.map(x => x.id)]) {
+    for (const name of ['operator', 'superadmin', 'outsider', 'unconfirmed', 'browser', 'session', 'boundary', 'operations', 'current', 'payment-failure', 'checkout-race', 'cancel-first', 'late-payment', ...DESTINATIONS.map(x => x.id)]) {
       const email = `${name}@example.invalid`;
       const user = await authAdmin('users', { email, password: config.password, email_confirm: name !== 'unconfirmed' });
       config.actors[name] = { id: user.id, email };
@@ -182,6 +182,12 @@ try {
       CREATE TRIGGER harness_fixture_time BEFORE INSERT ON purchase_requests FOR EACH ROW EXECUTE FUNCTION harness_fixture_time();`]);
     await launchApp(true); await playwright('journey', '@journey');
     entry.detail = 'Connected HTTP journey on a real DB at October 18 test time. Local synthetic payment/carrier responses; fictional customs evidence. No live charge or physical shipment.';
+  });
+  await stage('payment-expiry', async entry => {
+    await stop(app);
+    config.historicalAt = '2026-10-20T12:00:00.000Z';
+    await launchApp(true); await playwright('payment-expiry', '@expiry');
+    entry.detail = 'Only the isolated app clock advanced to October 20. The original DB quote/expiry and provider draft were retained. Signed synthetic late payment must stay held; review cannot change paid amounts. Host/Auth clocks and production policy dates are unchanged.';
   });
 } catch (error) { console.error(error.message); process.exitCode = 1; }
 finally { if (!cancelled) {

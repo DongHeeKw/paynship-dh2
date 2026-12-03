@@ -18,6 +18,12 @@ test('absent stage results remain not run; failed steps never become a passing r
   assert.equal(report.liveSalesAllowed, false);
 });
 
+test('payment expiry verification is required even when the original stages passed', () => {
+  const stages = ['database', 'authentication', 'current-gates', 'journey', 'cleanup'].map(id => ({ id, status: 'passed' }));
+  assert.equal(assessReadiness({ stages }).testStatus, 'incomplete');
+  assert.equal(assessReadiness({ stages: [...stages, { id: 'payment-expiry', status: 'passed' }] }).testStatus, 'passed');
+});
+
 test('child processes receive no inherited production secrets or injected loaders', () => {
   const env = safeEnvironment({ PATH: '/usr/bin', DATABASE_URL: 'production', NODE_OPTIONS: '--import evil', SHOPIFY_ADMIN_ACCESS_TOKEN: 'real', HOME: '/private', PII_ENCRYPTION_KEY: 'real' });
   assert.deepEqual(env, { PATH: '/usr/bin', LANG: 'C.UTF-8', NEXT_TELEMETRY_DISABLED: '1' });
