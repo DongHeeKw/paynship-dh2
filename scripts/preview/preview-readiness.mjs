@@ -3,7 +3,7 @@ import { setTimeout } from 'node:timers/promises';
 import { Script } from 'node:vm';
 
 // The first Next development compilation can rewrite shared chunks while a
-// browser is reading them. Compile public entry pages and both previews, then check stable
+// browser is reading them. Compile browsing, order entry and both previews, then check stable
 // scripts before advertising this immutable source snapshot to the developer.
 export async function warmPreviewServer(input, { timeoutMs = 90000 } = {}) {
   const origin = new URL(input);
@@ -11,7 +11,7 @@ export async function warmPreviewServer(input, { timeoutMs = 90000 } = {}) {
     throw new Error('Preview readiness requires a loopback HTTP origin.');
   }
   const deadline = Date.now() + timeoutMs;
-  const paths = ['/', '/products', '/dev/preview', '/dev/workspace', '/dev/workspace/data'];
+  const paths = ['/', '/products', '/purchase', '/dev/preview', '/dev/workspace', '/dev/workspace/data'];
   async function read(path, limit, contentType) {
     const response = await fetch(new URL(path, origin), { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(Math.max(1, Math.min(10000, deadline - Date.now()))) });
     if (!response.ok || !response.body) throw new Error('Local preview response is not ready.');

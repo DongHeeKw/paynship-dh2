@@ -42,6 +42,8 @@ flowchart LR
 
 The GitHub workflow exposes these jobs and provides manual `workflow_dispatch`. The evidence job runs even when prerequisites fail; failed, cancelled, skipped and missing evidence do not become PASS. Download `backend-readiness` and open the dated folder's `index.html`; each stage links to logs and Playwright's detailed report. `ci-readiness-summary` and the GitHub job summary describe the combined result. `consolidation-browser-evidence` retains the separate storefront/compiler screen checks.
 
+The `verify` job also runs `npm run app:test`: local entry-point routing, environment isolation, stable browser scripts, metadata-icon failures and order-page readiness. These checks use disposable local HTTP fixtures; they do not start a public deployment or replace the connected backend scenarios.
+
 A green engineering workflow does not authorize live sales. The report always states that this harness cannot certify legal rules, provider contracts or physical operations. There is no deployment job. Editing this workflow locally does not run it on GitHub: a new pushed commit is required. Do not cite an older successful workflow as evidence for these changes.
 
 ## Exactly what is real and what is simulated

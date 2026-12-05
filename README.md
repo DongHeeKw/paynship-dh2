@@ -118,7 +118,11 @@ npm.cmd run build
 
 ## 실제 첫 화면 변경 — 2026-11-24
 
-`npm start app` 후 `http://127.0.0.1:3002/`에서 세 탭을 확인한다: Paste a Link는 목적국 + 고객 URL과 원래 3D welcome, Discover Korea는 URL 입력 없는 MD 검색/카테고리, How It Works는 구매 과정·배송·반품·FAQ 통합 가이드다. 기존 cream/blue/coral 화면 디자인을 유지한다. 로그인 주문 요약은 인증된 본인 데이터에만 접근한다. 실제 3D 장면의 작은 poster가 먼저 보이고 첫 WebGL frame 후 interactive scene으로 전환한다. [Step 3 변경·검증·학습 안내](documents/2027/LEARNING_STEP_03_MAIN_COMMERCE_HOME.md)에 구현과 미완료 범위를 구분했다.
+`npm start app` 후 `http://127.0.0.1:3002/`에서 세 탭을 확인한다: Paste a Link는 고객 URL과 원래 3D welcome, Discover Korea는 상품 사진과 간결한 카테고리 선택, How It Works는 구매 과정·배송·반품·FAQ 통합 가이드다. 두 탐색 탭에는 배송국가 선택이 없고, Discover Korea에는 검색·URL 입력·상점 디렉터리도 없다. 배송국가는 상품의 Request 버튼이나 고객 URL을 통해 이동한 `/purchase`에서 확인한다. 기존 cream/blue/coral 화면 디자인을 유지한다. 로그인 주문 요약은 인증된 본인 데이터에만 접근한다. 실제 3D 장면의 작은 poster가 먼저 보이고 첫 WebGL frame 후 interactive scene으로 전환한다. [Step 3 변경·검증·학습 안내](documents/2027/LEARNING_STEP_03_MAIN_COMMERCE_HOME.md) · [주문 단계의 배송국가](documents/2027/LEARNING_STEP_05_ORDER_COUNTRY.md).
+
+로컬 화면이 예전 디자인이면 이 저장소에서 `npm start app`을 다시 실행하고 `http://127.0.0.1:3002/products`를 연다. 이 명령의 소스 스냅샷은 자동 갱신되지 않으며 다른 저장소나 배포 사이트는 변경하지 않는다.
+
+Discover Korea를 바로 열려면 `npm start app discover`를 실행한다. 같은 격리된 미리보기를 새로 시작한 뒤 `/products`를 열고, Request 버튼의 이동 대상인 `/purchase`까지 컴파일·스크립트 검사를 마친 후 준비 완료를 알린다. 기본 `npm start app`은 계속 Paste a Link 홈을 연다.
 
 ## One backend verification command — 2026-12-02
 

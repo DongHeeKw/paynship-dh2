@@ -9,9 +9,11 @@ npm install
 npm start app
 ```
 
-The launcher prints its absolute workspace root and opens `http://127.0.0.1:3002`. Products is `/products`; persistent fictional accounts, credit, payments, delivery and support are at `/dev/workspace`. Re-running preserves sample data and creates a fresh source snapshot. `npm start` without `app` still starts the production build. Other platforms can use `npm run dev`; the isolated starter requires Linux.
+The launcher prints its absolute workspace root and opens `http://127.0.0.1:3002`. Use `npm start app discover` to refresh the same preview and open `http://127.0.0.1:3002/products` directly. The optional `discover` selector only chooses this fixed local page; arbitrary URL/extra options are rejected. Persistent fictional accounts, credit, payments, delivery and support are at `/dev/workspace`. Re-running preserves sample data and creates a fresh source snapshot. Both entry commands warm `/purchase` and verify its stable browser scripts before announcing readiness, so the product Request action starts with a compiled order page. `npm start` without `app` still starts the production build. Other platforms can use `npm run dev`; the isolated starter requires Linux.
 
 The dedicated unit is `paynship-dh2-sample-preview.service`; stop it with `systemctl --user stop paynship-dh2-sample-preview.service`. Source snapshots under `.tools/` are ignored and excluded from source tests/type checking. They exclude real environment files and disable provider credentials. No old-repository service or production process is replaced.
+
+If Discover Korea still shows “Ship to / Choose your destination,” first confirm the running checkout and URL. The current source has only the category selector on `/products`; destination selection belongs to `/purchase`. Run `npm start app` from this checkout and open `http://127.0.0.1:3002/products`. On the owner's workstation, port 3000 has served a different checkout. The local sample is a transient user service: rerun the launcher if it is stopped, and after source edits to refresh its snapshot. Restarting it preserves existing fictional workspace data and does not update a public deployment.
 
 `npm run predeploy:check -- --with-lint` runs lint, types, docs, behavioral tests, launcher isolation/readiness tests, sample persistence tests, extraction tests and build. Passing source checks is not production release approval.
 

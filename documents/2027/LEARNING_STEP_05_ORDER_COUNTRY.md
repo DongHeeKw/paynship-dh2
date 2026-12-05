@@ -77,3 +77,23 @@ The canonical browser command starts an isolated development server with synthet
 ## Lesson
 
 An inferred suggestion and a customer decision are different kinds of state. Keeping them separate lets better evidence arrive without overwriting the customer's work. Moving country selection later reduces browsing friction, while leaving shipping/address checks where they can use the actual order.
+
+## Follow-up: reported browsing dropdown — 2026-12-05
+
+Expected result remains merchandise and category selection on Discover Korea, with the destination requested only at the order. Inspection found that the current `ProductCatalog` already omits the destination control. This checkout's port 3002 preview was stopped, while port 3000 belonged to a separate older checkout. The exact URL of the owner's reported screen was not supplied, so that screen's origin is not confirmed.
+
+Started this checkout with `PAYNSHIP_NO_OPEN=1 npm start app` and verified `http://127.0.0.1:3002/products`. The launcher preserved existing fictional SQLite changes, used a fresh source snapshot and checked 15 browser scripts. No other checkout or deployment was changed. Corrected outdated README wording that still described browsing-level destination and search fields, and documented how to refresh the local preview.
+
+Actual verification: all **28 existing focused country/tab-role assertions** passed; all **8 existing Discover Korea desktop/mobile scenarios** passed against the running port 3002 preview, without retries. The tests checked merchandise visibility, absent browsing destination input, category navigation and exact-product handoff; a manually selected Japan destination persisted when requesting another product. Desktop/mobile screenshots were visually inspected. `npm run docs:check` and `git diff --check` passed. Logs/screenshots are ignored artifacts under `.tools/verification/discover-destination-20261205/`.
+
+This was a local runtime refresh and documentation correction, not a new application implementation: no new failing-source regression, build, full backend run or production deployment is claimed. The existing source behavior already passed its regressions before the refresh. Lesson: source-code checks and the browser's running checkout are separate; verify the exact served URL before redesigning an already-correct component.
+
+## Follow-up: direct Discover preview and ready order entry — 2026-12-05
+
+Expected result: one command refreshes this checkout and opens Discover Korea directly; clicking Request reaches an order page that the launcher has already compiled and verified. The default home remains Paste a Link, and country selection stays at the order.
+
+RED: `npm run app:test` produced **3 failures / 6 passes**. The old launcher rejected `app discover`, the readiness page set omitted `/purchase`, and a fixture order page returning HTTP 500 was never checked. GREEN: `appCommand` now accepts exactly the optional `discover` selector and returns the fixed local `/products` URL. `start.mjs` prints the Discover link and constructs the workspace link from the origin. `warmPreviewServer` includes `/purchase` and checks its scripts under the existing bounds/retries. Production argument forwarding, loopback restrictions and credential isolation remain covered by the same suite.
+
+All **9 launcher/isolation/readiness checks** and type checking passed. `PAYNSHIP_NO_OPEN=1 npm start app discover` then started the actual preview successfully, preserving fictional data and verifying **18 complete browser scripts**. It printed the correct `/products` and `/dev/workspace` URLs. All **8 existing desktop/mobile discovery scenarios** passed against that refreshed preview without retries, including the request/destination handoff. Documentation and diff checks passed. Logs are under `.tools/verification/discover-entry-20261205/`. Remote CI for the final commit is separate evidence. No desktop-browser auto-open is claimed because this validation explicitly disabled it.
+
+The existing GitHub `verify` job now runs `npm run app:test`, so the new behavior and the previous icon/credential guards are checked on subsequent pushes. Earlier remote CI records do not certify this changed launcher.

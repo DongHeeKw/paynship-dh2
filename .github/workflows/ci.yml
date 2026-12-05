@@ -114,6 +114,9 @@ jobs:
       - name: Harness isolation and evidence rules
         run: npm run verify:harness
 
+      - name: Local preview entry, isolation and readiness
+        run: npm run app:test
+
       - name: Production build
         run: npm run build
 
