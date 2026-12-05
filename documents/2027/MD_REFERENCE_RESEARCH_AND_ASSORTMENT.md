@@ -93,4 +93,6 @@ The next catalog implementation needs deterministic tests for taxonomy, missing/
 
 Implemented: browsing destination controls removed; editable request-level country suggestion from trusted network metadata; manual fallback and preservation of explicit customer choices. The original eight references and current design remain.
 
+December 5 continuity improvement: the same eight listing references now supply a compact photo/name/seller/option summary at the order, matched to the current validated URL. This helps customers recognise their selection while confirming options and destination. It does not expand the assortment, resolve exact variants or establish current price/stock/eligibility.
+
 Researched/proposed: the assortment, candidate sourcing queue, typed vocabulary and curator workflow above. Not implemented: new product feeds, verified candidate prices, supplier partnerships, clothing capsule, ranking, live multi-order checkout, booking or country eligibility. The next material MD improvement is publishing a small set of fully evidenced items, not adding more navigation.

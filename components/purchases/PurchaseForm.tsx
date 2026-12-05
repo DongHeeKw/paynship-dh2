@@ -12,6 +12,7 @@ import CostPreview from './CostPreview';
 import { usePurchaseClient } from './PurchaseClient';
 import { countryName } from './labels';
 import { resolveOrderDestination } from '@/lib/purchases/order-country';
+import SelectedProduct from '@/features/storefront/products/SelectedProduct';
 export default function PurchaseForm({ networkCountry = '' }: { networkCountry?: IntakeDraft['destination'] } = {}) {
   const { user, loading: authLoading } = useAuth();
   const { request, navigate, href, preview, previewDraft } = usePurchaseClient();
@@ -97,6 +98,7 @@ export default function PurchaseForm({ networkCountry = '' }: { networkCountry?:
   }
 
   return <form className="form-stack" onSubmit={submit}>
+    <SelectedProduct sourceUrl={draft.sourceUrl} />
     <fieldset className="form-stack" disabled={busy || !restored}><ProductRequestFields draft={draft} onChange={edited}
       destinationHint={destination.source === 'network' ? 'Suggested from your connection. You can change it for this order.' : destination.source === 'address' ? 'From your saved delivery address. You can change it for this order.' : undefined} /></fieldset>
     <ProductPreview draft={draft} product={product} />

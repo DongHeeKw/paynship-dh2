@@ -6,6 +6,8 @@ Extraction first reads structured data and records measured `structuredMs`; a co
 
 The [catalog](../../../features/storefront/README.md) adds eight real references and local seller images without asserting current prices or stock. Intake additionally supports exact rom&nd, ROUND LAB, wiggle wiggle product URLs and Korean KRW Weverse listings. Product identifiers are required; duplicated Cafe24 identifiers are rejected.
 
+At `/purchase`, an exact supported listing match can display the existing catalog photo/name/seller and option note. This context is derived locally from the current URL and removed when no reference matches; it is separate from collected product observations and quote evidence. Different seller/product/artist/variant identities do not share a reference. Browser drafts still contain only the existing URL/category/options/quantity/destination fields. The supported Cafe24 brand links display their validated `product_no` identifier rather than the literal page filename.
+
 New requests and saved delivery profiles use VN, TH, PH, ID, CN, JP and US. Historical destinations remain in the schema and database. Country selection does not prove an available carrier or customs route.
 
 ## 2026-11-13 가격·옵션 확장

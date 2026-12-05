@@ -12,7 +12,7 @@ export default async function PurchasePage() {
     provider: process.env.PAYNSHIP_COUNTRY_PROVIDER,
   });
   return <SiteShell variant="coastal"><div className="purchase-start">
-    <div className="purchase-start-heading"><p className="purchase-start-kicker">ONE GOOD FIND IS ALL IT TAKES</p><h1>Start with a link<span>.</span></h1><p>Found something in Korea? Tell us what you love. We’ll review your product and shipping options before you pay.</p></div>
+    <div className="purchase-start-heading"><p className="purchase-start-kicker">ONE GOOD FIND IS ALL IT TAKES</p><h1>Make it yours<span>.</span></h1><p>Confirm your find, choose your options and tell us where it’s going. We’ll review the details before you pay.</p></div>
     <div className="purchase-start-layout">
       <section className="purchase-start-form" aria-labelledby="product-draft-title"><div className="purchase-start-form-heading"><h2 id="product-draft-title">Your product draft</h2><span>No account needed to explore</span></div><PurchaseForm networkCountry={networkCountry} /></section>
       <aside className="purchase-start-guide" aria-labelledby="request-guide-title">

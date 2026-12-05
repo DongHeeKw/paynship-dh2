@@ -31,19 +31,27 @@ test('compact product categories remain bookmarkable and drop retired search fil
   await expect(page).toHaveURL(/\/products$/);
 });
 
-test('retired store-only categories return to merchandise and preserve the exact purchase draft', async ({ page }) => {
+test('retired store-only categories return to merchandise and preserve the exact purchase draft', async ({ page }, testInfo) => {
   await page.goto('/products?category=fashion&q=SPAO');
   await expect(page.getByRole('combobox', { name: 'Category', exact: true })).toHaveValue('all');
   await expect(page.locator('.product-card')).toHaveCount(4);
   await page.getByRole('button', { name: 'Request ICONIC notebook', exact: true }).click();
   await expect(page).toHaveURL(/\/purchase$/);
   await expect(page.getByLabel('Product link', { exact: true })).toHaveValue('https://www.yes24.com/product/goods/89376511');
+  const selected = page.getByRole('region', { name: 'Selected product' });
+  await expect(selected.getByRole('heading', { name: 'Basic Lined Notebook' })).toBeVisible();
+  await expect(selected).toContainText('Sold by YES24');
+  await expect.poll(() => selected.getByRole('img').evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 100)).toBe(true);
   await expect(page.getByLabel('Destination country', { exact: true })).toHaveValue('');
   await page.getByLabel('Destination country', { exact: true }).selectOption('JP');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('selected-product-order.png'), fullPage: true, scale: 'css' });
   await page.goBack();
   await page.getByRole('button', { name: 'Request rom&nd tint', exact: true }).click();
   await expect(page).toHaveURL(/\/purchase$/);
   await expect(page.getByLabel('Product link', { exact: true })).toHaveValue('https://www.romand.co.kr/product/detail.html?product_no=958');
+  await expect(selected.getByRole('heading', { name: 'The Juicy Lasting Tint' })).toBeVisible();
+  await expect(selected).not.toContainText('Basic Lined Notebook');
   await expect(page.getByLabel('Destination country', { exact: true })).toHaveValue('JP');
 });
 
