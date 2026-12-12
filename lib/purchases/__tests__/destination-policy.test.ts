@@ -46,4 +46,25 @@ describe('initial destination intake restriction', () => {
     await expect(createPurchase(userId, input)).rejects.toMatchObject({ status: 422 });
     expect(create).not.toHaveBeenCalled();
   });
+  it('rejects a saved country changed after the customer reviewed the order, without creating a request', async () => {
+    const create = vi.fn();
+    const tx = {
+      purchaseRequest: { findUnique: vi.fn().mockResolvedValue(null), count: vi.fn().mockResolvedValue(0), findFirst: vi.fn().mockResolvedValue(null), create },
+      deliveryProfile: { findUnique: vi.fn().mockResolvedValue({ encryptedData: encryptPii({ ...profile, country: 'US', postalCode: '10001' }, `profile:${userId}`) }) },
+    };
+    mocks.transaction.mockImplementation(fn => fn(tx));
+    await expect(createPurchase(userId, { ...input, expectedDestination: 'JP' })).rejects.toMatchObject({ status: 409 });
+    expect(create).not.toHaveBeenCalled();
+  });
+  it('accepts a matching order country but still copies the address from the owned server profile', async () => {
+    const create = vi.fn().mockResolvedValue({ id: 'created-request' });
+    const tx = {
+      purchaseRequest: { findUnique: vi.fn().mockResolvedValue(null), count: vi.fn().mockResolvedValue(0), findFirst: vi.fn().mockResolvedValue(null), create },
+      deliveryProfile: { findUnique: vi.fn().mockResolvedValue({ encryptedData: encryptPii(profile, `profile:${userId}`) }) },
+    };
+    mocks.transaction.mockImplementation(fn => fn(tx));
+    await createPurchase(userId, { ...input, expectedDestination: 'JP' });
+    expect(tx.deliveryProfile.findUnique).toHaveBeenCalledWith({ where: { userId } });
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ destination: 'JP' }) }));
+  });
 });

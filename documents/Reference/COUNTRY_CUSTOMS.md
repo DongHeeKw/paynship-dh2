@@ -1,5 +1,7 @@
 # 국가별 수취인 정보와 통관 검토
 
+Order-country consistency (2026-12-06): the order may send `expectedDestination` for comparison with its owned saved profile. A mismatch returns 409 inside request creation and rolls back submission quota writes. The server still derives and encrypts the delivery snapshot from that profile; the supplied country is never customs evidence or a destination override. Existing accepted retries retain their original country. This does not change country rules, importer requirements, launch destinations or historical paid quotes. See [order country learning notes](../2027/LEARNING_STEP_05_ORDER_COUNTRY.md).
+
 > **2027 목표 대비 현행 국가 데이터 안내:** 본 문서는 수취인 입력/증빙과 현행 국가 정책 게이트를 설명하며 2027 관세표나 자동 수입 허가 데이터가 아닙니다. [국가별 수입 규칙 SRS](../2027/INTEGRATED_SRS.md) · [검증 테스트](../2027/TEST_MATRIX.md). **2026-11-11 정책 재검토 마감일은 만료 상태로 유지**하고, 실제 법령·통관사 근거가 갱신되기 전까지 금액 승인/출고를 우회하지 않습니다.
 
 ## Export-route gates — 2026-11-18

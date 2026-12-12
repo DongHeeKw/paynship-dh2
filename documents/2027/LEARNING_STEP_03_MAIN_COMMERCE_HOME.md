@@ -133,3 +133,9 @@ npx playwright test --config scripts/ci/consolidation.playwright.config.ts
 | Paste a Link | [화면](assets/screenshots/tabs-paste-link-desktop.png) | [화면](assets/screenshots/tabs-paste-link-mobile.png) |
 | Discover Korea | [화면](assets/screenshots/tabs-discover-desktop.png) | [화면](assets/screenshots/tabs-discover-mobile.png) |
 | How It Works | [화면](assets/screenshots/tabs-guide-desktop.png) | [화면](assets/screenshots/tabs-guide-mobile.png) |
+
+후속 교정: [Step 4 — 상품 중심 Discover Korea](LEARNING_STEP_04_STORE_DISCOVERY.md). 사용자가 검색·Shop by category·Brands & stores를 제거하도록 정정했다. 위 Step 3의 검색 검증은 당시 이력이며 현재 검색 기능은 제거되었다. 기존 8개 상품·간단한 카테고리 선택·목적국 전달은 유지한다.
+
+## Subsequent order-country and MD update — 2026-11-29
+
+[Step 5](LEARNING_STEP_05_ORDER_COUNTRY.md) supersedes earlier browse-country instructions: home and Discover omit destination controls; the order prefers an explicit choice/saved address, then a trusted network hint, otherwise manual selection. Search and the rejected directory remain removed. [The MD research](MD_REFERENCE_RESEARCH_AND_ASSORTMENT.md) compares actual merchandise and proposes a narrow assortment with separate product type, brand, seller and collection fields. It does not implement a new feed, ranking, prices or supplier relationship. HOME_HUB remains the initial fulfillment model; an external 3PL is not an MVP prerequisite.

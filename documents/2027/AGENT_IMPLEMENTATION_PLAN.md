@@ -112,3 +112,11 @@
 ## Main-screen implementation update — updated 2026-11-24
 
 The previous Step 2 delivered a local compiler preview and did not change the main customer journey. [Step 3](LEARNING_STEP_03_MAIN_COMMERCE_HOME.md) corrects that gap: three distinct primary tabs (home URL/welcome, Discover Korea MD without URL entry, combined How It Works/shipping/returns/FAQ), destination-aware URL/MD handoff, signed-in owned active-order summary, Orders & quotes page naming and the original storefront styling restored at the owner’s request. This is a partial implementation of sections 3A/3B: live evidence compilation, national tariff Golden Vectors, translations/currency, complete refund operations and multi-package fulfillment remain outstanding. A tab rename alone is not completion of the compiler requirements.
+
+## Discover Korea owner correction — 2026-11-24
+
+[Step 4](LEARNING_STEP_04_STORE_DISCOVERY.md) records the owner correction: remove search, “Shop by category” and “Brands & stores.” The rejected directory and its artwork/data are removed. Discover Korea opens on the existing eight product references, with a compact dropdown for five populated categories and the existing destination handoff. Retired search filters are ignored. Delivered Korea and JD Global were inspected as rendered visual references; no live product feed, new purchasing support or country-approved MD was added. The three tabs and restored cream/blue/coral design remain.
+
+## Subsequent order-country and MD update — 2026-11-29
+
+[Step 5](LEARNING_STEP_05_ORDER_COUNTRY.md) supersedes earlier browse-country instructions: home and Discover omit destination controls; the order prefers an explicit choice/saved address, then a trusted network hint, otherwise manual selection. Search and the rejected directory remain removed. [The MD research](MD_REFERENCE_RESEARCH_AND_ASSORTMENT.md) compares actual merchandise and proposes a narrow assortment with separate product type, brand, seller and collection fields. It does not implement a new feed, ranking, prices or supplier relationship. HOME_HUB remains the initial fulfillment model; an external 3PL is not an MVP prerequisite.

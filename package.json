@@ -33,7 +33,11 @@
     "product:evidence:test": "node --test lib/product-evidence/evidence.test.mjs lib/product-evidence/css-fallback.test.mjs",
     "app:test": "node --test scripts/app/entry.test.mjs scripts/preview/*.test.mjs",
     "samples:workspace": "node scripts/samples/create-developer-workspace.mjs",
-    "samples:workspace:test": "node --test features/workspace/core/workspace.test.mjs"
+    "samples:workspace:test": "node --test features/workspace/core/workspace.test.mjs",
+    "verify:setup": "node scripts/harness/bootstrap.mjs",
+    "verify:harness": "node --test --test-isolation=none scripts/harness/*.test.mjs",
+    "verify:backend": "node scripts/harness/run.mjs",
+    "verify:report": "node scripts/harness/serve-report.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.0",

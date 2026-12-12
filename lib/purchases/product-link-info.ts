@@ -11,5 +11,7 @@ export function getProductLinkInfo(input: string): ProductLinkInfo {
   }
   if (url.hostname === 'www.oliveyoung.co.kr') return { productId: url.searchParams.get('goodsNo')! };
   if (url.hostname === 'item.gmarket.co.kr') return { productId: url.searchParams.get('goodscode')! };
+  // The shared URL policy requires exactly one numeric product_no for these brand listings.
+  if (url.pathname === '/product/detail.html') return { productId: url.searchParams.get('product_no')! };
   return { productId: segments[segments.length - 1] };
 }

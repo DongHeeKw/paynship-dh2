@@ -47,6 +47,17 @@ describe('preview transport isolation', () => {
     await expect(request('/api/purchases', { ...init, body: JSON.stringify({ ...input, quantity: 2 }) })).rejects.toThrow('different details');
     expect((await request<{ requests: unknown[] }>('/api/purchases')).requests).toHaveLength(3);
   });
+  it('rejects a mismatched order country in the sample too, then accepts the saved country', async () => {
+    const request = createPreviewTransport();
+    const input = { sourceUrl: 'https://www.yes24.com/product/goods/13137546', category: 'books', quantity: 1, options: '', idempotencyKey: crypto.randomUUID(), expectedDestination: 'US' };
+    await expect(request('/api/purchases', { method: 'POST', body: JSON.stringify(input) })).rejects.toThrow('delivery country changed');
+    expect((await request<{ requests: unknown[] }>('/api/purchases')).requests).toHaveLength(2);
+    const confirmed = { method: 'POST', body: JSON.stringify({ ...input, expectedDestination: 'JP' }) };
+    const result = await request<{ request: { destination: string } }>('/api/purchases', confirmed);
+    expect(result.request.destination).toBe('JP');
+    await request('/api/delivery-profile', { method: 'PUT', body: JSON.stringify({ fullName: 'Fictional Customer', phone: '+12025550123', address1: 'SYNTHETIC TEST ADDRESS', city: 'New York', country: 'US', postalCode: '10001', region: 'NY', customsAuthorization: 'BROKER' }) });
+    expect(await request('/api/purchases', confirmed)).toEqual(result);
+  });
   it('maps navigation into the same preview without accepting external or admin destinations', () => {
     expect(previewHref('/products?category=beauty')).toBe('/products?category=beauty');
     expect(previewHref('/settings/delivery?next=/purchase')).toBe('/dev/preview?view=delivery&next=%2Fpurchase');

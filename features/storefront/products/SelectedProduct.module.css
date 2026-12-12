@@ -1,0 +1,16 @@
+.summary { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 16px 20px; padding: 18px; border: 1px solid #c4cfdf; border-radius: 12px; background: #fff8ef; color: #192c43; }
+.photo { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border: 1px solid #192c4326; border-radius: 8px; background: #fff; }
+.details { min-width: 0; }
+.eyebrow { margin: 0 0 8px; color: #2456a1; font-size: 10px; font-weight: 750; letter-spacing: .05em; }
+.details h3 { margin: 0 0 7px; font-size: 20px; font-weight: 750; line-height: 1.3; letter-spacing: -.03em; overflow-wrap: anywhere; }
+.seller { margin: 0; color: #526070; font-size: 12px; line-height: 1.6; }
+.details a { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: #2456a1; font-size: 12px; text-underline-offset: 3px; }
+.details a:hover { color: #192c43; }
+.details a:focus-visible { outline: 2px solid #2467ed; outline-offset: 3px; border-radius: 2px; }
+.notes { grid-column: 1 / -1; border-top: 1px solid #d8dce3; padding-top: 13px; font-size: 12px; line-height: 1.65; }
+.notes p { margin: 0; }
+.notes .review { margin-top: 7px; color: #526070; font-size: 11px; }
+@media (max-width: 480px) {
+  .summary { grid-template-columns: 80px minmax(0, 1fr); gap: 13px; padding: 14px; }
+  .details h3 { font-size: 18px; }
+}

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { PRODUCT_CATEGORIES } from './categories';
+import { DESTINATIONS } from './countries';
 export { deliveryProfileSchema } from '@/lib/customs/delivery-schema';
 export type { DeliveryProfile } from '@/lib/customs/delivery-schema';
 
@@ -8,6 +9,8 @@ export const createPurchaseSchema = z.object({
   category: z.enum(PRODUCT_CATEGORIES),
   quantity: z.number().int().min(1).max(10),
   options: z.string().trim().max(500).default(''),
+  // A concurrency expectation, never an override of the owned delivery profile.
+  expectedDestination: z.enum(DESTINATIONS).optional(),
   idempotencyKey: z.string().uuid(),
 }).strict();
 

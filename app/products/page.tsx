@@ -4,7 +4,7 @@ import ProductCatalog from '@/features/storefront/products/ProductCatalog';
 
 export const metadata: Metadata = {
   title: 'Discover Korea | PayNShip',
-  description: 'Browse beauty, stationery, home, accessories and K-pop finds from Korean seller listings. Choose a product to prepare a purchase request.',
+  description: 'Discover selected Korean beauty, stationery, home, accessories and K-pop merchandise. Browse product photographs and prepare a purchase request for review.',
 };
 
 export default function ProductsPage() {

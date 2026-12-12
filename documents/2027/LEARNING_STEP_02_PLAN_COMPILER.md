@@ -87,3 +87,5 @@ npx playwright test --config scripts/ci/consolidation.playwright.config.ts
 ![운영자: 일부 합배송과 제외 사유](assets/screenshots/consolidation-step-02-operator.png)
 
 설계 참고는 [토스 선언적 코드](https://toss.tech/article/frontend-declarative-code)와 [Frontend Fundamentals 품질 기준](https://frontend-fundamentals.com/code-quality/code/)을 읽고 적용했다. 계산은 순수 함수, 화면은 결과 렌더링, 데이터 예시는 별도 fixture로 책임을 나눴다.
+
+2026-11-24 CI 범위 확장: 같은 isolated Playwright 설정에 `store-discovery.spec.ts`를 추가했다. [Step 4](LEARNING_STEP_04_STORE_DISCOVERY.md)의 검색/상점 디렉터리 제거 및 상품 탐색 회귀이며 이 문서의 합배송 계산·승인 범위를 변경하지 않는다.

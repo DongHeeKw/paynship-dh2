@@ -3,6 +3,7 @@ import { buildStoredDeliveryProfile, type StoredDeliveryProfile } from '@/lib/cu
 import { createPurchaseSchema, supportSchema } from '@/lib/purchases/schemas';
 import { validateProductUrl } from '@/lib/purchases/product-url';
 import { intakeDecision } from '@/lib/purchases/categories';
+import { requireExpectedDestination } from '@/lib/purchases/destination-policy';
 import type { PurchaseDetail } from '@/components/purchases/types';
 import { previewCustomer } from './customer-fixture';
 
@@ -44,14 +45,15 @@ export function createPreviewStore() {
     create(input: unknown) {
       const parsed = createPurchaseSchema.parse(input);
       const sourceUrl = validateProductUrl(parsed.sourceUrl);
-      if (!profile) throw new Error('Add preview delivery details first.');
       if (intakeDecision(parsed.category) === 'OUT_OF_SCOPE') throw new Error('This category is outside the current service scope.');
-      const body = JSON.stringify({ ...parsed, sourceUrl, destination: profile.country });
+      const body = JSON.stringify({ ...parsed, sourceUrl });
       const prior = submissions.get(parsed.idempotencyKey);
       if (prior) {
         if (prior.body !== body) throw new Error('This preview submission key already belongs to different details.');
         return structuredClone(find(prior.id));
       }
+      if (!profile) throw new Error('Add preview delivery details first.');
+      requireExpectedDestination(parsed.expectedDestination, profile.country);
       if (requests.size >= 20) throw new Error('The local preview supports 20 requests. Refresh to reset.');
       const row = makeRequest(crypto.randomUUID());
       Object.assign(row, { sourceUrl, category: parsed.category, quantity: parsed.quantity, options: parsed.options, destination: profile.country });

@@ -67,3 +67,11 @@ Implemented locally: three distinct tabs, home destination/URL entry with the or
 ## Owner screen-design correction — 2026-11-23
 
 Keep the implemented UX but restore the earlier screen design: original cream/blue/coral customer shell, large parcel studio, outlined controls and illustrated details. Paste a Link is first and opens `/`; Discover Korea is second. Destination handoff, owned active-order home, guide access, catalog search and the matching 3D poster remain. This supersedes the initial Step 3 global white/orange restyle, not the separate consolidation preview. The icon startup/build-manifest safeguards are documented in [Step 3](LEARNING_STEP_03_MAIN_COMMERCE_HOME.md).
+
+## Discover Korea owner correction — 2026-11-24
+
+[Step 4](LEARNING_STEP_04_STORE_DISCOVERY.md) records the owner correction: remove search, “Shop by category” and “Brands & stores.” The rejected directory and its artwork/data are removed. Discover Korea opens on the existing eight product references, with a compact dropdown for five populated categories and the existing destination handoff. Retired search filters are ignored. Delivered Korea and JD Global were inspected as rendered visual references; no live product feed, new purchasing support or country-approved MD was added. The three tabs and restored cream/blue/coral design remain.
+
+## Subsequent order-country and MD update — 2026-11-29
+
+[Step 5](LEARNING_STEP_05_ORDER_COUNTRY.md) supersedes earlier browse-country instructions: home and Discover omit destination controls; the order prefers an explicit choice/saved address, then a trusted network hint, otherwise manual selection. Search and the rejected directory remain removed. [The MD research](MD_REFERENCE_RESEARCH_AND_ASSORTMENT.md) compares actual merchandise and proposes a narrow assortment with separate product type, brand, seller and collection fields. It does not implement a new feed, ranking, prices or supplier relationship. HOME_HUB remains the initial fulfillment model; an external 3PL is not an MVP prerequisite.

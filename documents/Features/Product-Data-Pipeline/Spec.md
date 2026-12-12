@@ -6,6 +6,8 @@ Extraction first reads structured data and records measured `structuredMs`; a co
 
 The [catalog](../../../features/storefront/README.md) adds eight real references and local seller images without asserting current prices or stock. Intake additionally supports exact rom&nd, ROUND LAB, wiggle wiggle product URLs and Korean KRW Weverse listings. Product identifiers are required; duplicated Cafe24 identifiers are rejected.
 
+At `/purchase`, an exact supported listing match can display the existing catalog photo/name/seller and option note. This context is derived locally from the current URL and removed when no reference matches; it is separate from collected product observations and quote evidence. Different seller/product/artist/variant identities do not share a reference. Browser drafts still contain only the existing URL/category/options/quantity/destination fields. The supported Cafe24 brand links display their validated `product_no` identifier rather than the literal page filename.
+
 New requests and saved delivery profiles use VN, TH, PH, ID, CN, JP and US. Historical destinations remain in the schema and database. Country selection does not prove an available carrier or customs route.
 
 ## 2026-11-13 가격·옵션 확장
@@ -76,4 +78,4 @@ JSON-LD의 Product/BreadcrumbList와 제한된 meta 태그만 관측합니다. �
 
 ## Discovery and URL destination handoff — 2026-11-23
 
-Home MD cards and `/products` share `useProductDraft`; URL intake accepts an optional typed destination from the home selector and otherwise preserves the existing draft destination. Both end at the unchanged purchase validation/evidence flow. Home listing search is editorial discovery, not proof of exact SKU, current price, origin, authenticity, stock or customs eligibility. The UI says those facts still require review; no new extraction source or country tax rule was added.
+Current tab roles supersede the original home MD/search arrangement: home accepts a URL, and `/products` presents merchandise without search or URL entry. Both preserve any existing order destination and end at the common purchase validation/evidence flow. Neither browsing tab asks for country. At `/purchase`, explicit order choice precedes saved address, then a trusted network-country suggestion, then required manual selection. This is not product, stock, shipping or customs evidence. No new extraction source or country rule was added. [Order-country implementation](../../2027/LEARNING_STEP_05_ORDER_COUNTRY.md) and [MD research/proposed evidence model](../../2027/MD_REFERENCE_RESEARCH_AND_ASSORTMENT.md).

@@ -14,7 +14,8 @@ try {
     process.exitCode = code ?? 1;
     if (code !== 0 || command.mode !== 'sample') return;
     console.log('\nOpen PayNShip: ' + command.url);
-    console.log('Sample customer workspace: ' + command.url + '/dev/workspace');
+    console.log('Discover Korea: ' + new URL('/products', command.url).href);
+    console.log('Sample customer workspace: ' + new URL('/dev/workspace', command.url).href);
     if (!process.env.CI && process.env.PAYNSHIP_NO_OPEN !== '1') {
       // Desktop environments may be absent (SSH/CI); the printed link still works.
       const opened = spawnSync('xdg-open', [command.url], { stdio: 'ignore', timeout: 5000 });

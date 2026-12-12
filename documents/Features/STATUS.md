@@ -1,5 +1,9 @@
 # 기능 상태
 
+## Order country consistency — 2026-12-06
+
+The order sends its displayed country as `expectedDestination`. The API checks it against the owned saved profile inside the existing transaction, rejects a mismatch with 409, and preserves accepted delivery snapshots on idempotent retries. Existing clients may omit the expectation; the server still derives their country from the profile. No schema migration or shipping approval is added. The owner-confirmed public Vercel URL was still serving the old browsing selector during inspection; localhost and a pushed review branch do not prove deployment. [Step 5](../2027/LEARNING_STEP_05_ORDER_COUNTRY.md) records validation and release status.
+
 > **2026-11-22 화면 시안 코드:** `/dev/consolidation` 개발자 전용 경로에 실제 React/CSS 기반 고객 합배송·자택 운영자 화면(흰색/주황색), 혜택 중심 한국어 문구·테스트를 추가. 실제 관세·운송사 요금·합배송 자동 승인·결제와는 미연결. 참조: [UI_WHITE_ORANGE_CONSOLIDATION.md](../2027/UI_WHITE_ORANGE_CONSOLIDATION.md). 원본 PNG 생성 이미지 2개를 **바이너리 그대로** GitHub에 추가했다: [고객 합배송 이미지](../2027/assets/images/paynship-consolidation-original.png) · [자택 물류 이미지](../2027/assets/images/paynship-home-hub-original.png). SVG/컴포넌트는 별도 편집 가능한 참고 시안이다.
 
 > **2027 V3 요구사항은 별도로 정의되어 있으며 이 표의 구현 상태를 변경하지 않습니다.** [SRS](../2027/INTEGRATED_SRS.md) · [기존과 목표 차이](../2027/CURRENT_TO_TARGET.md) · [Agent 작업 순서](../2027/AGENT_IMPLEMENTATION_PLAN.md) · [테스트 추적](../2027/TEST_MATRIX.md). 현재 고정 MD 8개, 합배송 미구현, 실제 관세/배송사 연결 미완료는 계속 출시 차단 사항입니다. 본인 활성 주문 요약 홈은 아래 Step 3 범위로 구현했으나 실제 DB/계정 통합 운영 검증은 미완료입니다.
@@ -91,3 +95,25 @@ Verification results are recorded below. This integration performs no production
 사용자 후속 수정(2026-11-23): UX 변경은 유지하되 기존 cream/blue/coral 화면 디자인·큰 parcel world·일러스트 디테일을 복원했다. Paste a Link가 홈의 첫 nav이고 Discover Korea가 두 번째다. 3D poster 최적화는 유지한다. 개발 `.next-dev`와 production `.next`를 분리하고 preview가 icon의 정상 SVG 응답도 검사하도록 보완했다. 원래 icon 오류는 조회 시 재현되지 않아 확정 원인으로 기록하지 않는다. 복원 후 검증 결과는 Step 3에 추가한다.
 
 복원 후 결과: Vitest 76개 파일/707개, launcher 7개, Chromium 14개+기존 19개(총 33개), build/type-check/docs-check 통과. 같은 checkout의 dev 중 production build도 통과했으며 두 icon URL의 총 98회 요청이 모두 200 SVG이고 development manifest hash가 변하지 않았다. 3002 sample snapshot 갱신 완료. 실제 운영 DB/provider/production 배포 검증을 뜻하지 않는다.
+
+## Discover Korea 상품 중심 교정 (2026-11-24)
+
+[Step 4](../2027/LEARNING_STEP_04_STORE_DISCOVERY.md): 사용자가 추가된 디렉터리를 거부하여 검색·Shop by category·Brands & stores를 제거했다. 기존 8개 상품 사진이 간단한 카테고리/목적국 선택 바로 뒤에 나오며 상품이 있는 5개 카테고리·4개 pagination·목적국 handoff를 유지한다. 이전 검색 URL은 더 이상 상품을 숨기지 않는다. Delivered Korea/JD Global의 실제 렌더링을 확인했으며 신규 상품 feed·가격·제휴·통관 승인은 추가하지 않았다.
+
+## Order country / MD research — 2026-11-29
+
+[Step 5](../2027/LEARNING_STEP_05_ORDER_COUNTRY.md): 홈/Discover 목적국 dropdown 제거. 주문 단계에서 명시적 선택 → 저장 주소 → 신뢰한 edge 국가 → 직접 선택 순서로 처리한다. 로컬 환경은 임의 국가 헤더를 무시한다. IP 추정은 통관·배송 승인이나 주소 저장이 아니며 API의 주소·소유권 검증은 유지한다.
+
+[MD 상세 조사](../2027/MD_REFERENCE_RESEARCH_AND_ASSORTMENT.md): 실제 8개 상품 구성과 Delivered Korea/JD의 차이, 후보 출처, 제한된 초기 구성, category/brand/seller/collection 분리 제안. 신규 상품 feed·가격·제휴·24 SKU 목표·전자제품/항공권 판매는 구현하지 않았다. 신규 테스트를 포함한 735개 단위 검사 통과; 나머지 실제 검증은 Step 5에 기록한다. 위 Step 4의 목적국 선택 UI 설명은 이 변경으로 대체된다.
+
+## Backend evidence harness — 2026-12-02
+
+[검증 harness](../Reference/Testing/BACKEND_HARNESS.md)는 실제 로컬 Supabase Auth/MFA·PostgreSQL·HTTP API와 가상 결제/배송 contract를 연결한다. 현재 국가 정책 review 기한은 2026-11-11로 지났으며 Mexico는 intake 범위 밖이다. 현재 차단 검사와 2026-10-18 historical fixture 실행을 분리하며 실제 통관·결제·운송·HOME_HUB·환불 완료를 주장하지 않는다. 새 CI job graph/report와 역할별 agent prompt를 추가했다. [실제 실행 결과와 미검증 범위](../2027/LEARNING_STEP_06_BACKEND_HARNESS.md).
+
+December 2 harness result: 12 connected scenarios and all five stages passed (real disposable Auth/DB; simulated provider contracts). The harness found and fixed a raw-SQL serialization-conflict retry gap in the purchase transaction wrapper. Full unit suite: 738 passed; existing customer/compiler browser suite: 26 passed; harness integrity: 10 passed. Build/types/docs and desktop/mobile report inspection passed. The current production environment check fails and remote CI must be checked against its exact pushed commit. See Step 6 for the exact snapshot and remaining checks.
+
+Follow-up December 2: 15 connected scenarios and 11 harness integrity assertions passed. Added browser logout/refresh-token revocation, explicit expired-token rejection, CSRF/body-limit/no-store boundaries, and audited super-admin maintenance/payment controls. The report viewer now follows the latest attempt at its landing URL and preserves stable per-run links. Build/types/docs and report desktop/mobile checks passed; see Step 6 for snapshots and evidence boundaries.
+
+Follow-up December 4: the local harness passed 19 connected scenarios across six stages and 14 integrity assertions. New evidence covers checkout/cancellation overlap, concurrent payment callbacks, cancel-before-checkout and late-payment recovery without changing paid amounts. The isolated clock advances while the original DB quote and simulated provider draft remain intact. Build/types and desktop/mobile report inspection passed. These are real local Auth/DB and simulated provider results, not provider sandbox payment or live-sale approval; see Step 6 for exact snapshots and subsequent GitHub CI evidence.
+
+December 5 storefront follow-up: known catalog products now retain their photo, name, seller and option guidance at the order. URL edits update/remove the context without altering quantity/options/country; no new products, prices or stock feed were added. Brand product IDs now use the validated `product_no` query value. New matching/UI and identifier regressions first failed; 747 unit assertions across 83 files and type checking then passed. Browser/build and remote results are recorded in [Step 5](../2027/LEARNING_STEP_05_ORDER_COUNTRY.md).

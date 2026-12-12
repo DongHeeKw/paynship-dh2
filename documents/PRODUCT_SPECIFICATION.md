@@ -9,7 +9,7 @@
 
 ## Integrated customer journey — 2026-11-18
 
-The home uses a reference-inspired 3D packing studio with a softer parcel character, an airplane, grounded lighting and safe WebGL fallback. Products has its own tab: eight real seller references, five category shelves and four items per page, with exact draft handoff. Cream, cobalt, coral and navy are shared across customer pages. See [welcome](../components/home/README.md) and [catalog](../features/storefront/README.md).
+The home uses a reference-inspired 3D packing studio with a softer parcel character, an airplane, grounded lighting and safe WebGL fallback. Discover Korea opens on eight product references at four per page, with compact category selection and exact draft handoff. Destination selection is deferred to the order form. Search, category tiles and the brand/store directory were removed at the owner's request. Cream, cobalt, coral and navy are shared across customer pages. See [welcome](../components/home/README.md) and [catalog](../features/storefront/README.md).
 
 The fee is 15% of merchandise with no minimum. Public estimates preserve unknown charges and exact variant matching. Existing paid quotes keep their original amounts. The seven initial destinations are VN, TH, PH, ID, CN, JP and US, subject to actual route review.
 
@@ -50,6 +50,8 @@ PayNShip은 한국 판매처에서 해외 고객 대신 상품을 구매하고 �
 
 ## 운영 흐름
 
+Order-country consistency (2026-12-06): browsing has no destination control. The order uses an editable trusted-network suggestion, with explicit choices and saved addresses taking precedence. Submission sends the displayed country as `expectedDestination`; the server rejects a changed saved country before creating the request. The profile remains the source of the actual encrypted delivery snapshot. Exact retries preserve accepted orders. This does not certify a route or replace quote/customs review.
+
 운영자는 서버 권한 검증 후 요청 목록과 상세 배송정보를 조회합니다. 상품 실재·옵션·재고·가격·재질·원산지·중량·치수·HS 분류·도착국 요건을 증빙과 함께 검토하고 승인된 입력으로 견적을 계산합니다.
 
 결제는 서명 webhook으로 확인합니다. 이후 국내 구매 → 창고 입고 → 검수·포장 → 배송사 인계 → 배송 현황을 기록합니다. 주문 상태와 CS는 같은 요청을 기준으로 관리합니다. 관리 화면은 이 업무에 필요한 목록·상세만 남깁니다.
@@ -84,4 +86,16 @@ PayNShip은 한국 판매처에서 해외 고객 대신 상품을 구매하고 �
 
 ## Main customer experience — updated 2026-11-24
 
-The default home preserves the original URL-first hero and full-size Three.js view with destination choice. The owner’s screen-design correction preserves the original cream/blue/coral visual style. Following the 2026-11-24 tab-role correction, navigation is Paste a Link / Discover Korea / How It Works: URL entry and the welcome live on home, MD search/cards live only on Discover Korea without a URL-entry prompt, and the illustrated buying journey, costs, shipping, returns and FAQ share `/guides/how-it-works`. The former shipping/returns route redirects to that guide; signed-in customers also see Orders and a count of active records needing attention. Orders & quotes includes pre-payment reviews as well as paid progress, without treating a request as a paid order. Existing routes and checkout semantics are preserved. Signed-in home loads at most three owned attention-first active records through the existing purchase API; guests retain discovery and do not request private data. A public shipping/returns guide distinguishes implemented support from unimplemented post-payment refund automation and live consolidation. [Scope and remaining targets](2027/LEARNING_STEP_03_MAIN_COMMERCE_HOME.md).
+The default home preserves the original URL-first hero and full-size Three.js view. Country choice now belongs to the order form. The owner’s screen-design correction preserves the original cream/blue/coral visual style. Following the 2026-11-24 tab-role correction, navigation is Paste a Link / Discover Korea / How It Works: URL entry and the welcome live on home, MD cards live only on Discover Korea without a URL-entry prompt, and the illustrated buying journey, costs, shipping, returns and FAQ share `/guides/how-it-works`. The former shipping/returns route redirects to that guide; signed-in customers also see Orders and a count of active records needing attention. Orders & quotes includes pre-payment reviews as well as paid progress, without treating a request as a paid order. Existing routes and checkout semantics are preserved. Signed-in home loads at most three owned attention-first active records through the existing purchase API; guests retain discovery and do not request private data. A public shipping/returns guide distinguishes implemented support from unimplemented post-payment refund automation and live consolidation. [Scope and remaining targets](2027/LEARNING_STEP_03_MAIN_COMMERCE_HOME.md).
+
+## Discover Korea owner correction — 2026-11-24
+
+The owner rejected the directory expansion. Search, “Shop by category” and “Brands & stores” are removed; product photographs follow compact category selection directly; the later order-country correction removes browse destination controls. Five populated shelves and the original eight product references remain. Old search parameters are ignored; directory-only category bookmarks fall back to All finds. Delivered Korea and JD Global were inspected as visual references, including their rendered pages. No product feed, new purchasing support, prices, customs or fulfillment capability was added. [Scope and verification](2027/LEARNING_STEP_04_STORE_DISCOVERY.md).
+
+## Destination and merchandise follow-up — 2026-11-29
+
+Both public browsing tabs omit country controls. At the order, explicit choices precede saved address and trusted network-country suggestions; unavailable/unsupported hints require manual selection. Automatic hints do not establish a verified destination or eligibility. The authenticated profile and quote/payment rules remain authoritative. [Step 5](2027/LEARNING_STEP_05_ORDER_COUNTRY.md).
+
+[Detailed MD research](2027/MD_REFERENCE_RESEARCH_AND_ASSORTMENT.md) compares Delivered Korea/JD with the current eight references and proposes a narrow, evidence-backed assortment plus separate product-type/brand/seller/collection fields. New feeds, prices, supplier agreements and the proposed 24-SKU selection are not implemented.
+
+December 5 order continuity: the shared order form retains a matching catalog product's local photograph, name, seller and option guidance above its fields. It matches the current validated listing and removes stale context after a link change; pasted links receive the same treatment. The order heading is “Make it yours,” and destination remains order-only. This display context adds no verified price, SKU selection, eligibility, network lookup or draft-storage fields. [Scope and checks](2027/LEARNING_STEP_05_ORDER_COUNTRY.md).

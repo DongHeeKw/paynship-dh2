@@ -4,9 +4,9 @@ import { LAUNCH_DESTINATIONS } from '@/lib/purchases/countries';
 import type { IntakeDraft } from '@/lib/purchases/intake-draft';
 import { CATEGORY_LABELS, countryName } from './labels';
 
-interface Props { draft: IntakeDraft; onChange: (patch: Partial<IntakeDraft>) => void }
+interface Props { draft: IntakeDraft; onChange: (patch: Partial<IntakeDraft>) => void; destinationHint?: string }
 
-export default function ProductRequestFields({ draft, onChange }: Props) {
+export default function ProductRequestFields({ draft, onChange, destinationHint }: Props) {
   const fieldId = useId();
   return <>
     <div className="field">
@@ -32,10 +32,11 @@ export default function ProductRequestFields({ draft, onChange }: Props) {
     </div>
     <div className="field">
       <label htmlFor={`${fieldId}-destination`}>Destination country</label>
-      <select id={`${fieldId}-destination`} required value={draft.destination} onChange={event => onChange({ destination: event.target.value as IntakeDraft['destination'] })}>
+      <select id={`${fieldId}-destination`} required aria-describedby={destinationHint ? `${fieldId}-destination-hint` : undefined} value={draft.destination} onChange={event => onChange({ destination: event.target.value as IntakeDraft['destination'] })}>
         <option value="">Choose a destination</option>
         {LAUNCH_DESTINATIONS.map(code => <option key={code} value={code}>{countryName(code)}</option>)}
       </select>
+      {destinationHint && <small id={`${fieldId}-destination-hint`}>{destinationHint}</small>}
     </div>
   </>;
 }

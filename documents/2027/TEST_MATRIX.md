@@ -202,3 +202,15 @@ Do not pass a sample fixture whose expected duty is zero unless the official rul
 ## Customer tab boundaries — 2026-11-24
 
 `components/site/__tests__/tab-roles.test.tsx` and `navigation.test.tsx` lock the owner’s three roles: Paste a Link URL/welcome, Discover Korea merchandise without URL input, and the combined How It Works guide. `e2e/commerce-home.spec.ts` verifies both entry paths retain destination in the common purchase review, the old shipping/returns URL redirects, initial studio imagery works without JavaScript, reported icon queries serve SVG, and all three pages fit desktop/mobile widths. These tests establish UI behavior, not verified merchandise, customs, live booking or refunds. [Actual runs and screenshots](LEARNING_STEP_03_MAIN_COMMERCE_HOME.md).
+
+## Discover Korea merchandise correction — 2026-11-24
+
+The owner removed search, category tiles and the store directory. `components/site/__tests__/tab-roles.test.tsx` and `features/storefront/catalog/__tests__/pagination.test.ts` guard those removals and ignored retired search bookmarks. `e2e/store-discovery.spec.ts` checks first-viewport photographs, compact category history/reload, retired category fallback and the exact listing/destination handoff. The removed store-only tests do not represent product support. [Step 4 actual results](LEARNING_STEP_04_STORE_DISCOVERY.md).
+
+## Order-country acceptance — 2026-11-29
+
+Pure header/precedence tests reject unconfigured, unsupported and malformed hints; server-page tests isolate each request's country. Form tests cover editable suggestions, required fallback, guest sign-in continuation, late profile priority and intentional edits. Product handoff preserves an existing country. Desktop/mobile commerce/discovery journeys cover absent browse controls, manual selection, reload and returning to another product. Existing authentication/ownership and provider evidence tests remain part of the full suite. [Actual results and remaining unverified scope](LEARNING_STEP_05_ORDER_COUNTRY.md).
+
+## Connected backend evidence — 2026-12-02
+
+Use the [backend harness](../Reference/Testing/BACKEND_HARNESS.md) and [specialist prompts](../Reference/Testing/prompts/AGENT_PROMPTS.md). `npm run verify:backend` starts real disposable PostgreSQL and local Supabase Auth, runs browser login/MFA and private APIs, tests current refusal gates, then exercises historical sample payment/fulfillment contracts. The report links actual logs/traces and distinguishes local integration from provider sandbox or physical operations. Full journey success, supported intake and live-sale eligibility are separate results. [Step 6](LEARNING_STEP_06_BACKEND_HARNESS.md) records actual counts and remaining gaps.

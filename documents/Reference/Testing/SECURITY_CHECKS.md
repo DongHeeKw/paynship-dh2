@@ -72,3 +72,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/security/zap-scan.ps
 로컬 환경 검사는 `DATABASE_URL` 형식과 `PII_ENCRYPTION_KEY` 누락 때문에 실패했습니다. `.env`의 실제 비밀번호와 원본은 변경하지 않았습니다. 로컬 운영 모드의 일반 API는 공유 Redis 설정이 없어 503으로 차단되고, 과거 API는 410을 반환하며 liveness는 200입니다.
 
 이 검사는 실제 고객 2계정 간 소유권·운영자 역할, 실제 DB 동시 요청·취소, 배송사·결제·환불·정산, 개인정보 복구를 증명하지 않습니다. 해당 검증과 계약을 완료하기 전 실제 고객 구매 접수를 열지 않습니다. [기능 상태](../../Features/STATUS.md)와 [Linux 출시 실행서](../Deployment/LINUX_RELEASE.md)를 따릅니다.
+
+## Disposable backend harness — 2026-12-02
+
+The new harness executes the existing migration and `db-smoke.sql` against a newly initialized loopback PostgreSQL cluster, then runs the app as `paynship_app` with real local Auth and operator MFA. It adds connected ownership, encrypted storage, concurrent idempotency, signature, wrong-amount and carrier-replay checks. Shopify/carrier data and historical customs evidence are synthetic. Production Redis/WAF, live RLS state, external OAuth, provider sandbox, recovery/load and actual operations remain separate. [Actual recorded results](../../2027/LEARNING_STEP_06_BACKEND_HARNESS.md) · [Boundaries and commands](BACKEND_HARNESS.md).
+
+The December 2 local `ops:check` fails because the production environment is incomplete (including invalid DB URL, absent encryption/payment/carrier/Redis settings and no operator mapping). The harness intentionally generates separate throwaway settings. This does not validate or repair production configuration. No new ZAP or production/provider scan was run.
+
+Follow-up local evidence on December 2: browser logout and reload deny private APIs; real refresh succeeds before logout and its refresh token is refused afterward. A locally signed expired fixture is rejected as 403/bad_jwt; immediate revocation of existing access JWTs is not claimed. CSRF and body-size denials preserve stored data. Customer, ordinary operator and password-only super-admin settings mutations are denied; MFA super-admin maintenance/payment changes are audited and block checkout without a new draft. The report viewer rejects private indexes, traversal and symlink escapes. Exact 15-scenario evidence is in Step 6.
