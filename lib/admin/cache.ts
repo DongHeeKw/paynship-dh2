@@ -244,7 +244,6 @@ export async function updateAdminSettings(
 ): Promise<AdminSettings> {
   const settings = await prisma.adminSettings.update({
     where: { id },
-    // eslint-disable-next-line
     data: updates as unknown as Parameters<typeof prisma.adminSettings.update>[0]['data'],
   });
 
