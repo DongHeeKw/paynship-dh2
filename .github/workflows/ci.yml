@@ -102,6 +102,15 @@ jobs:
       - name: Type check
         run: npm run type-check
 
+      - name: Type check files included in the Vercel build
+        shell: bash
+        run: |
+          snapshot="$(mktemp -d)"
+          git -c core.quotePath=false ls-files --cached --ignored --exclude-from=.vercelignore > "$RUNNER_TEMP/vercel-excluded"
+          git archive HEAD | tar -x --anchored --no-wildcards -X "$RUNNER_TEMP/vercel-excluded" -C "$snapshot"
+          ln -s "$GITHUB_WORKSPACE/node_modules" "$snapshot/node_modules"
+          npm --prefix "$snapshot" run type-check
+
       - name: Documentation synchronization
         run: npm run docs:check
 

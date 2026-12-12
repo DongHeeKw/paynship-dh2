@@ -84,7 +84,7 @@ current:
     update_triggers: ["app/admin/**", "lib/purchases/**"]
   - id: deployment
     path: documents/Reference/Deployment/DEPLOYMENT.md
-    update_triggers: ["package.json", ".env.example", "prisma/sql/**", "scripts/**", "deploy/**", ".github/workflows/**", "next.config.*", "vercel.json"]
+    update_triggers: ["package.json", ".env.example", "prisma/sql/**", "scripts/**", "deploy/**", ".github/workflows/**", "next.config.*", "vercel.json", ".vercelignore"]
   - id: linux_release
     path: documents/Reference/Deployment/LINUX_RELEASE.md
     update_triggers: ["deploy/linux/**", "scripts/predeploy-check.mjs", "scripts/security/db-smoke.sql", ".github/workflows/**", "prisma/sql/**"]

@@ -228,3 +228,11 @@ The browser config now includes `e2e/store-discovery.spec.ts` alongside commerce
 ## Connected backend verification — 2026-12-01
 
 The existing `verify` check name remains. CI now separates `verify`, `backend`, `browser` and an always-running `evidence` summary. The backend job runs a fresh native PostgreSQL/Auth stack with generated local credentials and restricted app role; source/test snapshots exclude real env files. `workflow_dispatch` supports manual reruns after the workflow is pushed. Reports/traces are artifacts, not a production deployment; missing evidence is not a pass. Local one-command setup/run/report and scope are in [the harness guide](../Testing/BACKEND_HARNESS.md). No real provider keys or database are needed or accepted for this harness.
+
+## Vercel build inputs — 2026-12-13
+
+Keep `tests/harness/` and `scripts/` together when filtering the source tree. The Playwright helpers import `scripts/harness/model.mjs`. The old `.vercelignore` left those helpers in the upload without their dependency. A clean install with the old exclusions reproduced TS2307 in both `helpers.ts` and `identity.spec.ts`.
+
+The corrected filter omits both directories from Vercel. Local and CI checks still cover the full harness. The `verify` job also runs `npm run type-check` on a temporary Git archive filtered with `.vercelignore`, so a missing dependency can fail CI even if the full checkout builds. The archive check uses the committed files at `HEAD` and the existing installation of dependencies.
+
+The consolidated checkout passed lint, type checking, 751 application tests (including security and policy checks), 15 harness tests, documentation checks and the full production build. A clean copy with the corrected exclusions, pinned dependencies and no local `.env` passed type checking and `npm run build` (41/41 static pages). No production release was performed.

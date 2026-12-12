@@ -24,7 +24,7 @@ const rules = [
   ['Evidence samples', /^(lib\/product-evidence\/|scripts\/product-samples\/|data\/samples\/)/, ['documents/Features/Product-Data-Pipeline/Spec.md']],
   ['Country and recipient policy', /^(lib\/customs\/|lib\/purchases\/(schemas|profile|recipient-review)\.ts|components\/purchases\/(DeliveryForm|DeliveryAddressFields|RecipientCustomsFields|CustomsVerificationNotice|delivery-form-data)\.)/, ['documents/Reference/COUNTRY_CUSTOMS.md']],
   ['Security', /^(middleware\.ts|app\/dev\/preview\/|lib\/(security|auth|supabase|dev-preview)\/|lib\/purchases\/(auth|pii|api|quota|transaction|read)\.ts|prisma\/sql\/)/, ['documents/Reference/SECURITY.md', 'documents/Features/STATUS.md']],
-  ['Deployment', /^(package\.json|\.env\.example|scripts\/|deploy\/|\.github\/workflows\/|prisma\/sql\/|next\.config\.|vercel\.json)/, ['documents/Reference/Deployment/DEPLOYMENT.md', 'documents/Reference/Deployment/LINUX_RELEASE.md', 'documents/Features/STATUS.md']],
+  ['Deployment', /^(package\.json|\.env\.example|scripts\/|deploy\/|\.github\/workflows\/|prisma\/sql\/|next\.config\.|vercel\.json|\.vercelignore$)/, ['documents/Reference/Deployment/DEPLOYMENT.md', 'documents/Reference/Deployment/LINUX_RELEASE.md', 'documents/Features/STATUS.md']],
   ['Documentation policy', /^(AGENTS\.md|CLAUDE\.md|documents\/_meta\/)/, ['documents/_meta/DOC_GOVERNANCE.md', 'documents/_meta/REGISTRY.yaml', 'documents/_meta/AGENT_CONTEXT_PLAYBOOK.md']],
 ];
 let failed = false;
