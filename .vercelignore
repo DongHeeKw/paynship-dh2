@@ -2,3 +2,5 @@ packages/
 scripts/
 .serena/
 supabase/.temp/
+# Harness scripts are excluded above; omit their CI-only consumers too.
+tests/harness/
